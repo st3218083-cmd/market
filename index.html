@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="歡喜菜市場">
+    <meta name="theme-color" content="#F7F1E1">
+    <title>歡喜菜市場｜長者認知訓練 APP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 台灣早期懷舊菜市場買菜簿手感底紋 */
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: #F6EFE0;
+            background-image:
+                radial-gradient(#D9CCB4 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255,250,240,0.6), rgba(242,232,213,0.6));
+            background-size: 24px 24px, 100% 100%;
+            color: #2B2118;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .serif-title {
+            font-family: 'Noto Serif TC', serif;
+        }
+        .paper-card {
+            background-color: #FFFDF8;
+            border: 3px solid #4A3520;
+            box-shadow: 4px 4px 0px #8C6D4F;
+            border-radius: 6px;
+        }
+        .elder-btn {
+            border-radius: 6px;
+            box-shadow: 0 3px 0 #3E2B18;
+            transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+            cursor: pointer;
+        }
+        .elder-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #3E2B18;
+        }
+        /* 懷舊紅頭手撕日曆 */
+        .retro-calendar {
+            background: #FFFDF9;
+            border: 3px solid #3E2B18;
+            box-shadow: 5px 5px 0 #8C6D4F;
+            border-radius: 6px;
+        }
+        .retro-calendar-header {
+            background: #B83B2A;
+            color: #FFFDF8;
+            border-bottom: 3px solid #3E2B18;
+        }
+        /* 帆布條紋遮雨棚 */
+        .awning-red {
+            background: repeating-linear-gradient(90deg, #B83B2A 0px, #B83B2A 14px, #FAF5EA 14px, #FAF5EA 28px);
+            border-bottom: 3px solid #3E2B18;
+        }
+        .awning-green {
+            background: repeating-linear-gradient(90deg, #2F6B48 0px, #2F6B48 14px, #FAF5EA 14px, #FAF5EA 28px);
+            border-bottom: 3px solid #3E2B18;
+        }
+        .awning-blue {
+            background: repeating-linear-gradient(90deg, #2B5B84 0px, #2B5B84 14px, #FAF5EA 14px, #FAF5EA 28px);
+            border-bottom: 3px solid #3E2B18;
+        }
+        .awning-amber {
+            background: repeating-linear-gradient(90deg, #B45309 0px, #B45309 14px, #FAF5EA 14px, #FAF5EA 28px);
+            border-bottom: 3px solid #3E2B18;
+        }
+        .awning-purple {
+            background: repeating-linear-gradient(90deg, #6B3FA0 0px, #6B3FA0 14px, #FAF5EA 14px, #FAF5EA 28px);
+            border-bottom: 3px solid #3E2B18;
+        }
+        /* 全身小人物走路擺動動畫 */
+        @keyframes walkBob {
+            0%, 100% { transform: translateY(0px) rotate(-3deg); }
+            50% { transform: translateY(-6px) rotate(3deg); }
+        }
+        .is-walking {
+            animation: walkBob 0.34s infinite ease-in-out;
+        }
+        /* 新台幣鈔票與硬幣擬真手感 */
+        .twd-bill {
+            border-radius: 4px;
+            border: 2px solid #3E2B18;
+            box-shadow: 2px 2px 0 #5C432C;
+            font-family: 'Noto Serif TC', serif;
+        }
+        .bill-1000 { background: linear-gradient(135deg, #D5E4F2, #A8C4E0); color: #1E3A5F; }
+        .bill-500  { background: linear-gradient(135deg, #EAD8C8, #C9A789); color: #4A2810; }
+        .bill-100  { background: linear-gradient(135deg, #F5D5D2, #E09F99); color: #6E1D16; }
+        .twd-coin {
+            border-radius: 9999px;
+            border: 2px solid #4A3520;
+            box-shadow: 1px 2px 0 #5C432C;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+        .coin-50 { background: radial-gradient(circle at 30% 30%, #FDE68A, #D97706); color: #451A03; }
+        .coin-10 { background: radial-gradient(circle at 30% 30%, #F3F4F6, #9CA3AF); color: #1F2937; }
+        .coin-5  { background: radial-gradient(circle at 30% 30%, #E5E7EB, #9CA3AF); color: #1F2937; }
+        .coin-1  { background: radial-gradient(circle at 30% 30%, #FCD34D, #B45309); color: #451A03; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- 頂部懷舊手寫招牌導覽列 -->
+    <header class="bg-[#EFE6D2] border-b-4 border-[#4A3520] px-3 sm:px-6 py-2.5 sticky top-0 z-40">
+        <div class="w-full px-1 sm:px-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="text-3xl sm:text-4xl">🧺</span>
+                <div>
+                    <h1 class="serif-title text-xl sm:text-2xl font-black text-[#2B2118] tracking-wide">歡喜菜市場｜買菜認知小幫手</h1>
+                    <p class="text-xs sm:text-sm font-bold text-[#6E5034]">社區懷舊生活訓練・12 週認知紀錄</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- 國語 / 道地口語台語切換 -->
+                <button id="lang-toggle-btn" onclick="toggleLanguage()" class="elder-btn bg-[#FAF5EA] border-2 border-[#4A3520] px-3 py-1.5 text-sm sm:text-base font-black text-[#2B2118] flex items-center gap-1.5">
+                    <span>🗣️</span>
+                    <span id="lang-label">語音：國語</span>
+                </button>
+
+                <!-- 安裝成手機/平板桌面 APP 說明 -->
+                <button onclick="openInstallGuide()" class="elder-btn bg-[#2F6B48] text-white border-2 border-[#1F4A31] px-3 py-1.5 text-sm sm:text-base font-black">
+                    📲 裝到手機桌面
+                </button>
+
+                <!-- 12週紀錄本按鈕 -->
+                <button onclick="openRecordsModal()" class="elder-btn bg-[#B45309] text-white border-2 border-[#6B3105] px-3 py-1.5 text-sm sm:text-base font-black">
+                    📒 12週紀錄本
+                </button>
+
+                <!-- 回首頁 -->
+                <button id="home-btn" onclick="returnToHome()" class="hidden elder-btn bg-[#6E5034] text-white border-2 border-[#3E2B18] px-3 py-1.5 text-sm sm:text-base font-black">
+                    🏠 回首頁
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 柔和訊息提示條（取代 alert） -->
+    <div id="toast-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-2xl px-5 py-3.5 rounded border-3 border-[#3E2B18] shadow-xl text-center text-lg sm:text-xl font-black"></div>
+
+    <!-- ==========================================
+         首頁設定畫面（懷舊買菜簿封面）
+    =========================================== -->
+    <main id="home-screen" class="flex-1 w-full px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+        <div class="paper-card w-full p-5 sm:p-8 space-y-6">
+            <div class="border-b-3 border-[#4A3520] pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="inline-block bg-[#B83B2A] text-white text-xs sm:text-sm font-black px-3 py-1 rounded mb-2">社區長者認知健康促進</span>
+                    <h2 class="serif-title text-2xl sm:text-4xl font-black text-[#2B2118]">今天想去菜市場買什麼菜呢？</h2>
+                    <p class="text-base sm:text-lg font-bold text-[#5C432C] mt-1">先看看日曆、記住採買清單，再上街散步挑菜、掏錢算帳、回家收冰箱！</p>
+                </div>
+                <div class="text-center bg-[#FAF4E8] border-2 border-[#6E5034] p-3 rounded">
+                    <div class="text-4xl">👵👴</div>
+                    <div id="home-voice-status" class="text-xs font-black text-[#2F6B48] mt-1">親切國語發音</div>
+                </div>
+            </div>
+
+            <!-- 參與者姓名與角色設定 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-[#FAF4E8] border-2 border-[#8C6D4F] p-4 rounded space-y-3">
+                    <label for="participant-name-input" class="block text-lg font-black text-[#2B2118]">1. 長輩稱呼或姓名：</label>
+                    <input id="participant-name-input" type="text" value="王奶奶" placeholder="請輸入名字（例如：王奶奶、陳阿公）"
+                        class="w-full bg-white border-2 border-[#4A3520] rounded px-4 py-2.5 text-xl font-black text-[#2B2118] focus:outline-none focus:ring-2 focus:ring-[#B83B2A]">
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="quickSetName('王奶奶', 'grandma')" class="bg-[#EFE6D2] hover:bg-[#E2D4B7] border border-[#6E5034] px-3 py-1 rounded text-sm font-bold">王奶奶</button>
+                        <button type="button" onclick="quickSetName('陳阿公', 'grandpa')" class="bg-[#EFE6D2] hover:bg-[#E2D4B7] border border-[#6E5034] px-3 py-1 rounded text-sm font-bold">陳阿公</button>
+                        <button type="button" onclick="quickSetName('林阿嬤', 'grandma')" class="bg-[#EFE6D2] hover:bg-[#E2D4B7] border border-[#6E5034] px-3 py-1 rounded text-sm font-bold">林阿嬤</button>
+                    </div>
+                </div>
+
+                <div class="bg-[#FAF4E8] border-2 border-[#8C6D4F] p-4 rounded space-y-3">
+                    <label class="block text-lg font-black text-[#2B2118]">2. 選擇上街散步主角：</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="role-grandma-btn" onclick="selectRole('grandma')"
+                            class="elder-btn bg-[#B83B2A] text-white border-2 border-[#3E2B18] p-3 text-center font-black text-lg">
+                            👵 阿嬤提菜籃
+                        </button>
+                        <button type="button" id="role-grandpa-btn" onclick="selectRole('grandpa')"
+                            class="elder-btn bg-[#FAF5EA] text-[#2B2118] border-2 border-[#8C6D4F] p-3 text-center font-black text-lg">
+                            👴 阿公去逛街
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 12週訓練週次與結帳模式 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="bg-[#FAF4E8] border-2 border-[#8C6D4F] p-4 rounded space-y-2">
+                    <label for="week-select" class="block text-lg font-black text-[#2B2118]">3. 選擇目前訓練週次（第 1～12 週）：</label>
+                    <select id="week-select" onchange="updateDifficultyPreview()" class="w-full bg-white border-2 border-[#4A3520] rounded px-3 py-2.5 text-lg font-black text-[#2B2118]">
+                        <option value="1">第 1 週（基礎暖身：先背 3 樣菜＋自己掏錢付帳）</option>
+                        <option value="2">第 2 週（基礎暖身：先背 3 樣菜＋自己掏錢付帳）</option>
+                        <option value="3">第 3 週（基礎暖身：先背 3 樣菜＋自己掏錢付帳）</option>
+                        <option value="4">第 4 週（記憶進階：先背 3 樣菜＋自己掏錢付帳）</option>
+                        <option value="5">第 5 週（記憶進階：先背 3 樣菜＋自己掏錢付帳）</option>
+                        <option value="6">第 6 週（期中評估：先背 3 樣菜＋自己掏錢付帳）</option>
+                        <option value="7">第 7 週（心算挑戰：先背 4 樣菜＋不顯示總價自己算）</option>
+                        <option value="8">第 8 週（心算挑戰：先背 4 樣菜＋不顯示總價自己算）</option>
+                        <option value="9">第 9 週（心算挑戰：先背 4 樣菜＋不顯示總價自己算）</option>
+                        <option value="10">第 10 週（心算挑戰：先背 4 樣菜＋不顯示總價自己算）</option>
+                        <option value="11">第 11 週（高階挑戰：先背 5 樣含百貨用品）</option>
+                        <option value="12">第 12 週（結業總驗收：先背 5 樣含百貨用品）</option>
+                    </select>
+                    <p id="difficulty-desc" class="text-sm font-bold text-[#2F6B48]">本週內容：先背 3 樣買菜清單，進市場憑記憶買菜並自己掏錢付給老闆。</p>
+                </div>
+
+                <div class="bg-[#FAF4E8] border-2 border-[#8C6D4F] p-4 rounded space-y-2">
+                    <label for="mode-select" class="block text-lg font-black text-[#2B2118]">4. 第三關結帳角色模式：</label>
+                    <select id="mode-select" class="w-full bg-white border-2 border-[#4A3520] rounded px-3 py-2.5 text-lg font-black text-[#2B2118]">
+                        <option value="customer">👛 客人模式（自己從皮夾掏錢付給老闆）</option>
+                        <option value="boss">🪙 頭家模式（換你當老闆算零錢找給客人）</option>
+                        <option value="auto">🔄 依週次自動切換（1~6週客人 / 7~12週頭家）</option>
+                    </select>
+                    <p class="text-sm font-bold text-[#6E5034]">訓練生活金錢計算與找零反應能力。</p>
+                </div>
+            </div>
+
+            <!-- 啟動大按鈕 -->
+            <div class="pt-2">
+                <button type="button" onclick="startGameSession()"
+                    class="elder-btn w-full bg-[#B83B2A] hover:bg-[#9E2F20] text-white border-3 border-[#3E2B18] py-4 sm:py-5 text-2xl sm:text-3xl font-black tracking-wider flex items-center justify-center gap-3">
+                    <span>🧺</span>
+                    <span>提著菜籃・出發去買菜！</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- ==========================================
+         遊戲主舞台區
+    =========================================== -->
+    <section id="game-screen" class="hidden flex-1 w-full px-1 sm:px-3 py-2 sm:py-3 space-y-3">
+
+        <!-- 關卡進度條 -->
+        <div class="bg-[#FFFDF8] border-2 border-[#4A3520] rounded px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+            <div class="flex items-center gap-2 text-base sm:text-lg font-black">
+                <span class="bg-[#EFE6D2] border border-[#6E5034] px-2.5 py-0.5 rounded" id="hud-player-badge">👵 王奶奶</span>
+                <span class="bg-[#FAF4E8] border border-[#6E5034] px-2.5 py-0.5 rounded text-[#B83B2A]" id="hud-week-badge">第 1 週</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-black">
+                <span id="step-badge-1" class="px-2.5 py-1 rounded bg-[#B83B2A] text-white">1. 看日曆</span>
+                <span>➔</span>
+                <span id="step-badge-2" class="px-2.5 py-1 rounded bg-[#E5DEC9] text-[#5C432C]">2. 記清單逛老街</span>
+                <span>➔</span>
+                <span id="step-badge-3" class="px-2.5 py-1 rounded bg-[#E5DEC9] text-[#5C432C]">3. 櫃檯付錢</span>
+                <span>➔</span>
+                <span id="step-badge-4" class="px-2.5 py-1 rounded bg-[#E5DEC9] text-[#5C432C]">4. 回家收冰箱</span>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第一關：懷舊手撕日曆（超寬版全螢幕橫向展開）
+        =========================================== -->
+        <div id="stage-1" class="retro-calendar w-full overflow-hidden">
+            <div class="retro-calendar-header px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="serif-title text-2xl sm:text-3xl font-black">📅 第一關：出門前先看牆上的紅頭日曆</h2>
+                    <p class="text-sm sm:text-base font-bold text-[#FDE68A]">請點選今天是民國幾年、幾月、幾號、星期幾？</p>
+                </div>
+                <button type="button" onclick="giveStage1Hint()" class="elder-btn bg-[#FFFDF8] text-[#B83B2A] border-2 border-[#3E2B18] px-4 py-2 text-base sm:text-lg font-black">
+                    💡 提醒我今天幾號
+                </button>
+            </div>
+
+            <div class="p-3 sm:p-5 space-y-4">
+                <!-- 已選結果顯示框 -->
+                <div class="bg-[#FAF4E8] border-2 border-[#6E5034] rounded p-3 flex flex-wrap items-center justify-center gap-3 text-center">
+                    <span class="text-base sm:text-lg font-bold text-[#6E5034]">你目前點選的日期：</span>
+                    <span id="selected-date-summary" class="serif-title text-2xl sm:text-4xl font-black text-[#B83B2A]">＿＿年 ＿＿月 ＿＿號（星期＿＿）</span>
+                </div>
+
+                <!-- 1. 民國年份 ＋ 2. 月份（左右並排拉寬視野） -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                    <div class="lg:col-span-4 bg-[#FAF4E8]/60 border border-[#D6C7B2] rounded p-3">
+                        <h3 class="text-lg sm:text-xl font-black text-[#2B2118] mb-2">① 點選民國年份：</h3>
+                        <div id="cal-year-options" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+
+                    <div class="lg:col-span-8 bg-[#FAF4E8]/60 border border-[#D6C7B2] rounded p-3">
+                        <h3 class="text-lg sm:text-xl font-black text-[#2B2118] mb-2">② 點選月份：</h3>
+                        <div id="cal-month-options" class="grid grid-cols-6 sm:grid-cols-12 gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- 3. 日期（一排 10 格橫向全寬展開，不用上下捲動！） -->
+                <div class="bg-[#FAF4E8]/60 border border-[#D6C7B2] rounded p-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <h3 class="text-lg sm:text-xl font-black text-[#2B2118]">③ 點選幾號：</h3>
+                        <span id="cal-days-info" class="text-sm sm:text-base font-black text-[#2F6B48] bg-[#E8F3EC] px-3 py-0.5 rounded border border-[#2F6B48]">本月共 30 天</span>
+                    </div>
+                    <div id="cal-day-options" class="grid grid-cols-7 sm:grid-cols-11 gap-2"></div>
+                </div>
+
+                <!-- 4. 星期幾（一排 7 格橫向全寬展開） -->
+                <div class="bg-[#FAF4E8]/60 border border-[#D6C7B2] rounded p-3">
+                    <h3 class="text-lg sm:text-xl font-black text-[#2B2118] mb-2">④ 點選星期幾：</h3>
+                    <div id="cal-weekday-options" class="grid grid-cols-7 gap-2"></div>
+                </div>
+
+                <div>
+                    <button type="button" onclick="verifyStage1Date()"
+                        class="elder-btn w-full bg-[#2F6B48] hover:bg-[#235237] text-white border-3 border-[#1A3D29] py-3.5 sm:py-4 text-2xl sm:text-3xl font-black">
+                        ✅ 確認日期・去看今天要買什麼菜！
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             關卡 1.5：出門前先背「今日採買清單」（短期記憶登錄畫面）
+        =========================================== -->
+        <div id="stage-memorize" class="hidden paper-card w-full p-5 sm:p-8 space-y-6">
+            <div class="bg-[#FEF3C7] border-3 border-[#B45309] rounded p-4 text-center space-y-1">
+                <span class="inline-block bg-[#B83B2A] text-white text-sm font-black px-3 py-0.5 rounded">🧠 腦力記憶時間</span>
+                <h2 class="serif-title text-2xl sm:text-3xl font-black text-[#2B2118]">出門前，請先記住今天要買的東西！</h2>
+                <p class="text-base sm:text-lg font-bold text-[#78350F]">等一下走進菜市場後，清單會收起來喔！請大聲唸出來記在腦海裡：</p>
+            </div>
+
+            <!-- 大卡片展示今日要記住的商品 -->
+            <div id="memorize-cards-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button type="button" onclick="speakMemorizeItems()"
+                    class="elder-btn sm:w-1/3 bg-[#FAF5EA] border-2 border-[#4A3520] py-4 text-xl font-black text-[#2B2118]">
+                    🔊 再唸一次給我聽
+                </button>
+                <button type="button" onclick="confirmMemorizedAndEnterMarket()"
+                    class="elder-btn flex-1 bg-[#B83B2A] hover:bg-[#9E2F20] text-white border-3 border-[#3E2B18] py-4 text-2xl font-black">
+                    🧠 我記住了！出發去菜市場！
+                </button>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第二關：寬闊柏油大馬路＋面對面兩排店鋪（憑記憶採買）
+        =========================================== -->
+        <div id="stage-2" class="hidden space-y-3">
+            <!-- 上方狀態列：隱藏清單考驗記憶＋偷看按鈕＋菜籃數量 -->
+            <div class="paper-card p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span class="bg-[#4A3520] text-[#FFFDF8] text-sm font-black px-2.5 py-0.5 rounded">🧠 憑記憶採買中</span>
+                        <span class="text-sm font-bold text-[#6E5034]">清單已收起來囉！請用鍵盤 <kbd class="px-1.5 py-0.5 bg-[#EFE6D2] border border-[#4A3520] rounded">↑ ↓ ← →</kbd> 或下方方向鍵走到店門口買菜</span>
+                    </div>
+                    <!-- 隱藏或短暫偷看的清單區 -->
+                    <div id="target-items-display" class="flex flex-wrap items-center gap-2 mt-1"></div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleShoppingMemo()"
+                        class="elder-btn bg-[#FEF3C7] border-2 border-[#B45309] px-3.5 py-2 text-base font-black text-[#78350F]">
+                        👀 偷看採買清單（已看 <span id="memo-peek-count">0</span> 次）
+                    </button>
+                    <button type="button" onclick="finishStage2()"
+                        class="elder-btn bg-[#2F6B48] text-white border-2 border-[#1A3D29] px-4 py-2 text-lg font-black">
+                        🧺 買齊了・去櫃檯付錢 (<span id="basket-count-badge">0</span>)
+                    </button>
+                </div>
+            </div>
+
+            <!-- 菜市場老街主畫面：上方一排店鋪 ＋ 中央超寬闊柏油大馬路 ＋ 下方面對面一排店鋪 -->
+            <div id="market-street-canvas" onclick="walkToPoint(event)"
+                class="relative w-full h-[540px] sm:h-[600px] border-4 border-[#3E2B18] rounded-md overflow-hidden shadow-lg cursor-pointer select-none bg-[#E6DEC8]">
+
+                <!-- 北側人行道（馬路對面 3 間店鋪：青菜店、水果店、肉魚店） -->
+                <div class="absolute top-0 left-0 right-0 h-[132px] bg-[#DDD2B8] border-b-4 border-[#6E5034] grid grid-cols-3 gap-2 sm:gap-4 px-2 sm:px-6 pt-2 z-10">
+                    <!-- 店鋪 1：青菜店 -->
+                    <div onclick="walkToStall(event, 'veg')" class="bg-[#FFFDF8] border-3 border-[#3E2B18] rounded-t flex flex-col justify-between overflow-hidden shadow hover:brightness-95">
+                        <div class="awning-green h-4"></div>
+                        <div class="text-center px-1 py-1">
+                            <div class="text-3xl sm:text-4xl">🥬</div>
+                            <div class="serif-title text-base sm:text-xl font-black text-[#1E4620]">阿花青菜店</div>
+                        </div>
+                        <div class="bg-[#2F6B48] text-white text-xs sm:text-sm font-black text-center py-0.5">點擊或走近進入</div>
+                    </div>
+
+                    <!-- 店鋪 2：水果店 -->
+                    <div onclick="walkToStall(event, 'fruit')" class="bg-[#FFFDF8] border-3 border-[#3E2B18] rounded-t flex flex-col justify-between overflow-hidden shadow hover:brightness-95">
+                        <div class="awning-red h-4"></div>
+                        <div class="text-center px-1 py-1">
+                            <div class="text-3xl sm:text-4xl">🍎</div>
+                            <div class="serif-title text-base sm:text-xl font-black text-[#8B2318]">甜蜜水果行</div>
+                        </div>
+                        <div class="bg-[#B83B2A] text-white text-xs sm:text-sm font-black text-center py-0.5">點擊或走近進入</div>
+                    </div>
+
+                    <!-- 店鋪 3：肉魚店 -->
+                    <div onclick="walkToStall(event, 'meat')" class="bg-[#FFFDF8] border-3 border-[#3E2B18] rounded-t flex flex-col justify-between overflow-hidden shadow hover:brightness-95">
+                        <div class="awning-blue h-4"></div>
+                        <div class="text-center px-1 py-1">
+                            <div class="text-3xl sm:text-4xl">🐟</div>
+                            <div class="serif-title text-base sm:text-xl font-black text-[#1E3F5C]">新鮮魚肉舖</div>
+                        </div>
+                        <div class="bg-[#2B5B84] text-white text-xs sm:text-sm font-black text-center py-0.5">點擊或走近進入</div>
+                    </div>
+                </div>
+
+                <!-- 中央超寬闊柏油大馬路（一直線貫穿左右＋斑馬線＋雙黃線） -->
+                <div class="absolute top-[132px] bottom-[132px] left-0 right-0 bg-[#565A5E] flex flex-col justify-center items-center">
+                    <!-- 雙黃線 -->
+                    <div class="w-full border-t-4 border-b-4 border-[#EAB308] h-2 opacity-85"></div>
+                    <!-- 左側斑馬線 -->
+                    <div class="absolute left-[18%] top-2 bottom-2 w-14 flex flex-col justify-between opacity-75 pointer-events-none">
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                    </div>
+                    <!-- 右側斑馬線 -->
+                    <div class="absolute right-[18%] top-2 bottom-2 w-14 flex flex-col justify-between opacity-75 pointer-events-none">
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                        <div class="h-3 bg-[#F3F4F6] rounded-sm"></div>
+                    </div>
+                </div>
+
+                <!-- 南側人行道（馬路對面兩間店鋪：雜貨奶蛋店、衣著百貨店） -->
+                <div class="absolute bottom-0 left-0 right-0 h-[132px] bg-[#DDD2B8] border-t-4 border-[#6E5034] grid grid-cols-2 gap-4 sm:gap-10 px-6 sm:px-20 pb-2 pt-1 z-10">
+                    <!-- 店鋪 4：雜貨奶蛋店 -->
+                    <div onclick="walkToStall(event, 'grocery')" class="bg-[#FFFDF8] border-3 border-[#3E2B18] rounded-b flex flex-col justify-between overflow-hidden shadow hover:brightness-95">
+                        <div class="awning-amber h-4"></div>
+                        <div class="text-center px-1 py-1">
+                            <div class="text-3xl sm:text-4xl">🥚</div>
+                            <div class="serif-title text-base sm:text-xl font-black text-[#78350F]">古早味雜貨店</div>
+                        </div>
+                        <div class="bg-[#B45309] text-white text-xs sm:text-sm font-black text-center py-0.5">點擊或走近進入</div>
+                    </div>
+
+                    <!-- 店鋪 5：衣著百貨店 -->
+                    <div onclick="walkToStall(event, 'sundries')" class="bg-[#FFFDF8] border-3 border-[#3E2B18] rounded-b flex flex-col justify-between overflow-hidden shadow hover:brightness-95">
+                        <div class="awning-purple h-4"></div>
+                        <div class="text-center px-1 py-1">
+                            <div class="text-3xl sm:text-4xl">🧦</div>
+                            <div class="serif-title text-base sm:text-xl font-black text-[#4C1D95]">阿公衣著百貨</div>
+                        </div>
+                        <div class="bg-[#6B3FA0] text-white text-xs sm:text-sm font-black text-center py-0.5">點擊或走近進入</div>
+                    </div>
+                </div>
+
+                <!-- 路上來回散步的放大鄰居路人層 -->
+                <div id="street-npcs-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+
+                <!-- 放大適合長輩觀看的全身手繪長者主角（阿嬤/阿公） -->
+                <div id="player-avatar"
+                    style="left: 50%; top: 51%; transform: translate(-50%, -50%);"
+                    class="absolute z-30 transition-all duration-150 ease-out pointer-events-none flex flex-col items-center">
+                    <div id="player-bubble" class="bg-[#FAF5EA] border-2 border-[#4A3520] text-[#261C14] text-base sm:text-lg font-black px-3 py-1 rounded shadow-md mb-1 whitespace-nowrap">
+                        按方向鍵逛街囉！
+                    </div>
+                    <div id="player-body-svg" class="w-24 h-32 sm:w-28 sm:h-36 drop-shadow-lg"></div>
+                    <div id="player-name-tag" class="bg-[#A83224] text-white text-base sm:text-lg font-black px-3 py-0.5 rounded mt-0.5 shadow">
+                        王奶奶
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部觸控方向鍵＋目前菜籃內容 -->
+            <div class="paper-card p-3 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div id="current-basket-strip" class="text-base sm:text-lg font-black text-[#2B2118]">
+                    🧺 目前菜籃：空空的，快去逛逛吧！
+                </div>
+
+                <!-- 平板/滑鼠大方向鍵控制器 -->
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="movePlayerByStep(-6, 0)" class="elder-btn bg-[#EFE6D2] border-2 border-[#4A3520] w-14 h-12 text-2xl font-black">⬅️</button>
+                    <button type="button" onclick="movePlayerByStep(0, -6)" class="elder-btn bg-[#EFE6D2] border-2 border-[#4A3520] w-14 h-12 text-2xl font-black">⬆️</button>
+                    <button type="button" onclick="movePlayerByStep(0, 6)" class="elder-btn bg-[#EFE6D2] border-2 border-[#4A3520] w-14 h-12 text-2xl font-black">⬇️</button>
+                    <button type="button" onclick="movePlayerByStep(6, 0)" class="elder-btn bg-[#EFE6D2] border-2 border-[#4A3520] w-14 h-12 text-2xl font-black">➡️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第三關：面對面攤位櫃檯・自己從皮夾掏錢付給老闆
+        =========================================== -->
+        <div id="stage-3" class="hidden paper-card w-full p-4 sm:p-8 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#8C6D4F] pb-3">
+                <h2 id="stage3-title" class="serif-title text-2xl sm:text-3xl font-black text-[#2B2118]">💰 自己從皮夾拿錢付給老闆吧！</h2>
+                <button type="button" onclick="toggleCalculatorHint()" class="elder-btn bg-[#FEF3C7] border-2 border-[#B45309] px-3.5 py-2 text-base font-black text-[#78350F]">
+                    🧮 算帳小幫手（已用 <span id="calc-hint-count">0</span> 次）
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- 左側：老闆對話與商品帳單明細 -->
+                <div class="lg:col-span-5 bg-[#FAF4E8] border-2 border-[#6E5034] rounded p-4 space-y-4">
+                    <div class="flex items-center gap-3 bg-white border-2 border-[#4A3520] p-3 rounded">
+                        <span id="counter-npc-avatar" class="text-5xl">👨‍🍳</span>
+                        <div>
+                            <div id="counter-npc-role" class="text-xs font-black text-[#B83B2A]">菜市場親切頭家</div>
+                            <div id="counter-npc-speech" class="text-base sm:text-lg font-black text-[#2B2118]">「來喔～請把錢放進櫃檯托盤付給我喔！」</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white border-2 border-dashed border-[#6E5034] p-4 rounded space-y-2">
+                        <div class="text-lg font-black text-[#4A3520] border-b border-[#D6C7B2] pb-1">🧾 今日買菜明細：</div>
+                        <div id="checkout-items-list" class="space-y-1.5 text-lg font-bold"></div>
+                        <div class="border-t-2 border-[#4A3520] pt-2 flex justify-between items-center text-xl sm:text-2xl font-black text-[#B83B2A]">
+                            <span>總共金額：</span>
+                            <span id="checkout-total-amount">0 元</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側：客人自己掏錢皮夾 或 老闆找零托盤 -->
+                <div class="lg:col-span-7 space-y-4">
+                    <!-- 客人自付面板 -->
+                    <div id="customer-self-pay-panel" class="space-y-4">
+                        <div class="bg-[#EFE6D2] border-3 border-[#4A3520] rounded p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-lg font-black text-[#2B2118]">📥 櫃檯付款托盤（目前放入：<span id="paid-tray-total" class="text-2xl text-[#B83B2A]">0</span> 元）</span>
+                                <button type="button" onclick="clearMoneyTray()" class="bg-white border border-[#4A3520] px-2.5 py-1 rounded text-sm font-black">全部拿回</button>
+                            </div>
+                            <div id="money-tray-items" class="min-h-[72px] bg-[#FFFDF8] border-2 border-dashed border-[#8C6D4F] rounded p-2.5 flex flex-wrap items-center gap-2"></div>
+                        </div>
+
+                        <div class="bg-[#FFFDF8] border-2 border-[#6E5034] rounded p-4 space-y-3">
+                            <div class="text-base font-black text-[#4A3520]">👛 點擊下方皮夾裡的鈔票或硬幣放進托盤：</div>
+                            <div class="flex flex-wrap gap-2.5">
+                                <button type="button" onclick="addMoneyToTray(1000)" class="twd-bill bill-1000 elder-btn px-4 py-2.5 text-xl font-black">💵 1000 元</button>
+                                <button type="button" onclick="addMoneyToTray(500)" class="twd-bill bill-500 elder-btn px-4 py-2.5 text-xl font-black">💵 500 元</button>
+                                <button type="button" onclick="addMoneyToTray(100)" class="twd-bill bill-100 elder-btn px-4 py-2.5 text-xl font-black">💵 100 元</button>
+                            </div>
+                            <div class="flex flex-wrap gap-3 pt-1">
+                                <button type="button" onclick="addMoneyToTray(50)" class="twd-coin coin-50 elder-btn w-16 h-16 text-lg">50元</button>
+                                <button type="button" onclick="addMoneyToTray(10)" class="twd-coin coin-10 elder-btn w-16 h-16 text-lg">10元</button>
+                                <button type="button" onclick="addMoneyToTray(5)" class="twd-coin coin-5 elder-btn w-16 h-16 text-lg">5元</button>
+                                <button type="button" onclick="addMoneyToTray(1)" class="twd-coin coin-1 elder-btn w-16 h-16 text-lg">1元</button>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="submitCustomerPayment()"
+                            class="elder-btn w-full bg-[#B83B2A] hover:bg-[#9E2F20] text-white border-3 border-[#3E2B18] py-4 text-2xl font-black">
+                            🤝 把托盤裡的錢交給老闆！
+                        </button>
+                    </div>
+
+                    <!-- 老闆找零給客人後，讓長輩自己核對有沒有找對錢的面板 -->
+                    <div id="verify-change-panel" class="hidden space-y-4">
+                        <div class="bg-[#FEF3C7] border-3 border-[#B45309] rounded p-4 space-y-2">
+                            <div class="text-xl sm:text-2xl font-black text-[#B83B2A]">🧐 請幫老闆點點看，找回來的錢對不對？</div>
+                            <div class="text-base sm:text-lg font-bold text-[#2B2118]">
+                                你剛剛付了 <span id="verify-paid-amount" class="text-xl font-black text-[#1E3A5F]">1000</span> 元，
+                                買菜總共 <span id="verify-total-amount" class="text-xl font-black text-[#B83B2A]">0</span> 元。
+                            </div>
+                        </div>
+
+                        <div class="bg-[#EFE6D2] border-3 border-[#4A3520] rounded p-4 space-y-2">
+                            <div class="text-lg font-black text-[#2B2118]">🤲 老闆放在櫃檯找給你的錢（請自己加加看）：</div>
+                            <div id="boss-returned-money-list" class="min-h-[84px] bg-[#FFFDF8] border-2 border-dashed border-[#6E5034] rounded p-3 flex flex-wrap items-center gap-2.5"></div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                            <button type="button" onclick="verifyBossChangeAnswer(true)"
+                                class="elder-btn bg-[#2F6B48] hover:bg-[#235237] text-white border-3 border-[#1A3D29] py-4 text-xl sm:text-2xl font-black">
+                                ✅ 找對錢了！收進皮夾
+                            </button>
+                            <button type="button" onclick="verifyBossChangeAnswer(false)"
+                                class="elder-btn bg-[#B83B2A] hover:bg-[#9E2F20] text-white border-3 border-[#3E2B18] py-4 text-xl sm:text-2xl font-black">
+                                ❌ 找錯錢了！請老闆重算
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 老闆找零面板 -->
+                    <div id="boss-change-panel" class="hidden space-y-4">
+                        <div class="bg-[#FEF3C7] border-2 border-[#B45309] rounded p-3 text-lg font-black text-[#78350F]">
+                            客人付給你 <span id="boss-customer-paid" class="text-2xl text-[#B83B2A]">500</span> 元，請算出要找客人多少零錢！
+                        </div>
+                        <div class="bg-[#EFE6D2] border-3 border-[#4A3520] rounded p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-lg font-black">📤 找零托盤（目前：<span id="boss-tray-total" class="text-2xl text-[#2F6B48]">0</span> 元）</span>
+                                <button type="button" onclick="clearMoneyTray()" class="bg-white border border-[#4A3520] px-2.5 py-1 rounded text-sm font-black">清空重算</button>
+                            </div>
+                            <div id="boss-tray-items" class="min-h-[72px] bg-[#FFFDF8] border-2 border-dashed border-[#8C6D4F] rounded p-2.5 flex flex-wrap items-center gap-2"></div>
+                        </div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="addMoneyToTray(500)" class="twd-bill bill-500 elder-btn px-4 py-2 text-lg font-black">500元</button>
+                            <button type="button" onclick="addMoneyToTray(100)" class="twd-bill bill-100 elder-btn px-4 py-2 text-lg font-black">100元</button>
+                            <button type="button" onclick="addMoneyToTray(50)" class="twd-coin coin-50 elder-btn w-14 h-14 text-base">50元</button>
+                            <button type="button" onclick="addMoneyToTray(10)" class="twd-coin coin-10 elder-btn w-14 h-14 text-base">10元</button>
+                            <button type="button" onclick="addMoneyToTray(5)" class="twd-coin coin-5 elder-btn w-14 h-14 text-base">5元</button>
+                            <button type="button" onclick="addMoneyToTray(1)" class="twd-coin coin-1 elder-btn w-14 h-14 text-base">1元</button>
+                        </div>
+                        <button type="button" onclick="submitBossChange()"
+                            class="elder-btn w-full bg-[#2F6B48] text-white border-3 border-[#1A3D29] py-4 text-2xl font-black">
+                            ✅ 確認找零給客人！
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             第四關：回家分類收納（執行功能與生活分類訓練）
+        =========================================== -->
+        <div id="stage-4" class="hidden paper-card w-full p-5 sm:p-8 space-y-5">
+            <div class="border-b-2 border-[#8C6D4F] pb-3">
+                <h2 class="serif-title text-2xl sm:text-3xl font-black text-[#2B2118]">🧊 第四關：提菜回家囉！幫食材找對存放位置</h2>
+                <p class="text-base sm:text-lg font-bold text-[#6E5034]">哪些需要放進「冰箱冷藏」保鮮？哪些放在「室溫櫃子」就好呢？</p>
+            </div>
+
+            <!-- 待分類商品卡片 -->
+            <div id="unsorted-items-list"></div>
+
+            <!-- 冰箱 vs 室溫收納箱 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <div class="bg-[#EBF4FA] border-3 border-[#2B5B84] rounded p-4 min-h-[160px]">
+                    <h3 class="text-xl font-black text-[#1E3F5C] mb-2">❄️ 冰箱冷藏室（生鮮、奶蛋、葉菜）</h3>
+                    <div id="fridge-items-box" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div class="bg-[#FEF7EC] border-3 border-[#B45309] rounded p-4 min-h-[160px]">
+                    <h3 class="text-xl font-black text-[#78350F] mb-2">🧺 室溫儲物櫃（常溫水果、乾貨、日用品）</h3>
+                    <div id="room-items-box" class="flex flex-wrap gap-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             訓練完成總結畫面
+        =========================================== -->
+        <div id="stage-summary" class="hidden paper-card w-full p-6 sm:p-8 text-center space-y-6">
+            <div class="text-6xl">🏆</div>
+            <h2 id="summary-headline" class="serif-title text-2xl sm:text-3xl font-black text-[#B83B2A]">🎉 太棒了！順利完成今日菜市場挑戰！</h2>
+            <div id="summary-metrics-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-left"></div>
+            <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                <button type="button" onclick="openRecordsModal()" class="elder-btn flex-1 bg-[#B45309] text-white border-2 border-[#451A03] py-3.5 text-xl font-black">
+                    📒 查看 12 週認知紀錄本
+                </button>
+                <button type="button" onclick="returnToHome()" class="elder-btn flex-1 bg-[#2F6B48] text-white border-2 border-[#1A3D29] py-3.5 text-xl font-black">
+                    🏠 回到首頁繼續練習
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         店鋪挑菜彈出視窗
+    =========================================== -->
+    <div id="stall-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="paper-card max-w-2xl w-full p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-[#8C6D4F] pb-3">
+                <h3 id="stall-modal-title" class="serif-title text-2xl font-black text-[#2B2118]">🏪 歡迎光臨</h3>
+                <button type="button" onclick="closeStallModal()" class="elder-btn bg-[#B83B2A] text-white px-4 py-1.5 text-lg font-black">走出店鋪 ✕</button>
+            </div>
+            <p class="text-base font-bold text-[#6E5034]">點擊商品可以放進菜籃（再點一次可放回架上）：</p>
+            <div id="stall-products-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+            <div class="pt-2 text-right">
+                <button type="button" onclick="closeStallModal()" class="elder-btn bg-[#2F6B48] text-white px-6 py-2.5 text-lg font-black">
+                    選好了・繼續逛街
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         12 週臨床追蹤紀錄本 Modal
+    =========================================== -->
+    <div id="records-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-5">
+        <div class="paper-card max-w-5xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#4A3520] pb-3">
+                <h3 class="serif-title text-2xl font-black text-[#2B2118]">📒 12 週長者認知訓練與 MMSE 追蹤紀錄本</h3>
+                <div class="flex gap-2">
+                    <button type="button" onclick="exportRecordsCSV()" class="elder-btn bg-[#2F6B48] text-white px-3.5 py-1.5 text-sm font-black">📥 匯出 Excel (CSV)</button>
+                    <button type="button" onclick="closeRecordsModal()" class="elder-btn bg-[#B83B2A] text-white px-3.5 py-1.5 text-sm font-black">關閉 ✕</button>
+                </div>
+            </div>
+
+            <!-- MMSE 臨床量表登記區 -->
+            <div class="bg-[#FAF4E8] border-2 border-[#8C6D4F] rounded p-4 flex flex-wrap items-end gap-3">
+                <div>
+                    <label class="block text-xs font-black text-[#4A3520]">長輩姓名</label>
+                    <input id="mmse-name-input" type="text" value="王奶奶" class="bg-white border-2 border-[#4A3520] rounded px-3 py-1.5 font-black">
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3520]">評估階段</label>
+                    <select id="mmse-phase-select" class="bg-white border-2 border-[#4A3520] rounded px-3 py-1.5 font-black">
+                        <option value="前測 (第0週)">前測 (第0週)</option>
+                        <option value="期中測 (第6週)">期中測 (第6週)</option>
+                        <option value="後測 (第12週)">後測 (第12週)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-black text-[#4A3520]">MMSE 總分 (0~30)</label>
+                    <input id="mmse-score-input" type="number" min="0" max="30" value="24" class="w-24 bg-white border-2 border-[#4A3520] rounded px-3 py-1.5 font-black">
+                </div>
+                <button type="button" onclick="saveMMSEScore()" class="elder-btn bg-[#B45309] text-white px-4 py-2 font-black">➕ 登記 MMSE 分數</button>
+            </div>
+
+            <!-- 歷史紀錄表格 -->
+            <div class="overflow-x-auto border-2 border-[#4A3520] rounded">
+                <table class="w-full text-left border-collapse text-sm sm:text-base">
+                    <thead class="bg-[#EFE6D2] border-b-2 border-[#4A3520] font-black">
+                        <tr>
+                            <th class="p-2.5">日期</th>
+                            <th class="p-2.5">長輩姓名</th>
+                            <th class="p-2.5">週次/階段</th>
+                            <th class="p-2.5">日曆錯誤</th>
+                            <th class="p-2.5">老街步數與偷看</th>
+                            <th class="p-2.5">算帳秒數與錯誤</th>
+                            <th class="p-2.5">分類錯誤</th>
+                        </tr>
+                    </thead>
+                    <tbody id="records-table-body" class="divide-y divide-[#D6C7B2] bg-white font-bold"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==========================================
+         手機/平板桌面 APP 安裝教學視窗
+    =========================================== -->
+    <div id="install-guide-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="paper-card max-w-lg w-full p-6 space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-[#4A3520] pb-2">
+                <h3 class="serif-title text-2xl font-black text-[#2B2118]">📲 把「歡喜菜市場」裝進平板或手機</h3>
+                <button type="button" onclick="closeInstallGuide()" class="elder-btn bg-[#B83B2A] text-white px-3 py-1 font-black">✕</button>
+            </div>
+            <div class="space-y-3 text-base font-bold text-[#2B2118]">
+                <p>只要 2 個步驟，就能把這個網頁變成跟下載的 APP 一樣的全螢幕桌面圖示：</p>
+                <div class="bg-[#FAF4E8] border-2 border-[#8C6D4F] p-3 rounded">
+                    <div class="font-black text-[#B83B2A]">🍎 iPad / iPhone（Safari 瀏覽器）：</div>
+                    <p>點選工具列的「分享」圖示（方框向上箭頭） ➔ 往下滑點選<strong>「加入主畫面」</strong>即可！</p>
+                </div>
+                <div class="bg-[#FAF4E8] border-2 border-[#8C6D4F] p-3 rounded">
+                    <div class="font-black text-[#2F6B48]">🤖 Android 平板 / 手機（Chrome 瀏覽器）：</div>
+                    <p>點選右上角「⋮」選單 ➔ 點選<strong>「加到主畫面」或「安裝應用程式」</strong>即可！</p>
+                </div>
+            </div>
+            <button type="button" onclick="closeInstallGuide()" class="elder-btn w-full bg-[#2F6B48] text-white py-3 text-lg font-black">我知道了！</button>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 菜市場店鋪與商品資料庫
+        // ==========================================
+        const MARKET_STALLS = [
+            { id: 'veg',      name: '阿花青菜店',   side: 'top',    xRange: [2, 34],  doorPos: { x: 18, y: 26 } },
+            { id: 'fruit',    name: '甜蜜水果行',   side: 'top',    xRange: [34, 66], doorPos: { x: 50, y: 26 } },
+            { id: 'meat',     name: '新鮮魚肉舖',   side: 'top',    xRange: [66, 98], doorPos: { x: 82, y: 26 } },
+            { id: 'grocery',  name: '古早味雜貨店', side: 'bottom', xRange: [5, 50],  doorPos: { x: 28, y: 76 } },
+            { id: 'sundries', name: '阿公衣著百貨', side: 'bottom', xRange: [50, 95], doorPos: { x: 72, y: 76 } }
+        ];
+
+        const MARKET_ITEMS = [
+            { id: 'cabbage',  name: '高麗菜',   price: 45,  emoji: '🥬', stall: 'veg',      storage: 'fridge' },
+            { id: 'carrot',   name: '紅蘿蔔',   price: 30,  emoji: '🥕', stall: 'veg',      storage: 'fridge' },
+            { id: 'tomato',   name: '牛番茄',   price: 40,  emoji: '🍅', stall: 'veg',      storage: 'fridge' },
+            { id: 'apple',    name: '紅蘋果',   price: 60,  emoji: '🍎', stall: 'fruit',    storage: 'room'   },
+            { id: 'banana',   name: '香蕉',     price: 35,  emoji: '🍌', stall: 'fruit',    storage: 'room'   },
+            { id: 'orange',   name: '柳丁',     price: 50,  emoji: '🍊', stall: 'fruit',    storage: 'room'   },
+            { id: 'fish',     name: '新鮮吳郭魚', price: 120, emoji: '🐟', stall: 'meat',     storage: 'fridge' },
+            { id: 'pork',     name: '梅花豬肉', price: 150, emoji: '🥩', stall: 'meat',     storage: 'fridge' },
+            { id: 'chicken',  name: '放山雞腿', price: 110, emoji: '🍗', stall: 'meat',     storage: 'fridge' },
+            { id: 'eggs',     name: '土雞蛋',   price: 65,  emoji: '🥚', stall: 'grocery',  storage: 'fridge' },
+            { id: 'milk',     name: '鮮牛奶',   price: 85,  emoji: '🥛', stall: 'grocery',  storage: 'fridge' },
+            { id: 'soy',      name: '古早味醬油', price: 55, emoji: '🍾', stall: 'grocery',  storage: 'room'   },
+            { id: 'socks',    name: '純棉襪子', price: 80,  emoji: '🧦', stall: 'sundries', storage: 'room'   },
+            { id: 'towel',    name: '洗臉毛巾', price: 70,  emoji: '🧣', stall: 'sundries', storage: 'room'   }
+        ];
+
+        // ==========================================
+        // 2. 全域狀態變數
+        // ==========================================
+        let currentLang = 'zh'; // 'zh' 國語 | 'tw' 台語口語
+        let selectedRole = 'grandma';
+        let calSelected = { year: null, month: null, day: null, weekday: null };
+        let playerPos = { x: 50, y: 51 };
+        let lastTriggeredStall = null;
+        let npcAnimationTimer = null;
+        let isMemoRevealed = false;
+
+        let gameSession = {
+            participantName: '王奶奶',
+            week: 1,
+            mode: 'customer',
+            stage1: { startTime: 0, duration: 0, errors: 0 },
+            stage2: { startTime: 0, duration: 0, targetItems: [], basketItems: [], steps: 0, peekCount: 0 },
+            stage3: { startTime: 0, duration: 0, errors: 0, hintCount: 0, totalPrice: 0, paidTray: [], isBossMode: false, customerPaidBill: 500, bossReturnedIsCorrect: true, bossReturnedAmount: 0 },
+            stage4: { startTime: 0, duration: 0, errors: 0, sortedCount: 0 }
+        };
+
+        // ==========================================
+        // 3. 親切自然口語化語音引擎（國語 / 台語）
+        // ==========================================
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'tw' : 'zh';
+            document.getElementById('lang-label').textContent = currentLang === 'zh' ? '語音：國語' : '語音：台語口語';
+            const homeStatus = document.getElementById('home-voice-status');
+            if (homeStatus) {
+                homeStatus.textContent = currentLang === 'zh' ? '親切國語發音' : '道地台語口語';
+            }
+            if (currentLang === 'zh') {
+                speakPrompt('已經切換成親切國語語音囉，慢慢來不用急！', '');
+            } else {
+                speakPrompt('', '已經切換做台語口語囉，慢慢仔來免緊張！');
+            }
+        }
+
+        function speakPrompt(zhText, twText) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const text = currentLang === 'tw' && twText ? twText : zhText;
+            if (!text) return;
+
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'zh-TW';
+            utter.rate = 0.86;
+            utter.pitch = 1.04;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function showToast(msg, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            banner.textContent = msg;
+            banner.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-2xl px-5 py-3.5 rounded border-3 border-[#3E2B18] shadow-xl text-center text-lg sm:text-xl font-black ';
+            if (type === 'error') {
+                banner.className += 'bg-[#FDE8E8] text-[#9B1C1C]';
+            } else if (type === 'success') {
+                banner.className += 'bg-[#DEF7EC] text-[#03543F]';
+            } else {
+                banner.className += 'bg-[#FEF3C7] text-[#78350F]';
+            }
+            banner.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => banner.classList.add('hidden'), 4200);
+        }
+
+        // ==========================================
+        // 4. 首頁設定與開始訓練流程
+        // ==========================================
+        function quickSetName(name, role) {
+            document.getElementById('participant-name-input').value = name;
+            selectRole(role);
+        }
+
+        function selectRole(role) {
+            selectedRole = role;
+            const gBtn = document.getElementById('role-grandma-btn');
+            const pBtn = document.getElementById('role-grandpa-btn');
+            if (role === 'grandma') {
+                gBtn.className = 'elder-btn bg-[#B83B2A] text-white border-2 border-[#3E2B18] p-3 text-center font-black text-lg';
+                pBtn.className = 'elder-btn bg-[#FAF5EA] text-[#2B2118] border-2 border-[#8C6D4F] p-3 text-center font-black text-lg';
+            } else {
+                pBtn.className = 'elder-btn bg-[#B83B2A] text-white border-2 border-[#3E2B18] p-3 text-center font-black text-lg';
+                gBtn.className = 'elder-btn bg-[#FAF5EA] text-[#2B2118] border-2 border-[#8C6D4F] p-3 text-center font-black text-lg';
+            }
+        }
+
+        function updateDifficultyPreview() {
+            const week = Number(document.getElementById('week-select').value);
+            const desc = document.getElementById('difficulty-desc');
+            if (week <= 6) {
+                desc.textContent = '本週內容：先背 3 樣買菜清單，進市場憑記憶買菜並自己掏錢付給老闆。';
+            } else if (week <= 10) {
+                desc.textContent = '本週內容：先背 4 樣買菜清單，進市場憑記憶採買並自己心算總金額！';
+            } else {
+                desc.textContent = '本週內容：高階挑戰！先背 5 樣（含百貨用品）採買清單並完成算帳與收納。';
+            }
+        }
+
+        function startGameSession() {
+            const nameInput = document.getElementById('participant-name-input').value.trim();
+            gameSession.participantName = nameInput || '王奶奶';
+            gameSession.week = Number(document.getElementById('week-select').value);
+            gameSession.mode = document.getElementById('mode-select').value;
+
+            document.getElementById('hud-player-badge').textContent =
+                (selectedRole === 'grandma' ? '👵 ' : '👴 ') + gameSession.participantName;
+            document.getElementById('hud-week-badge').textContent = `第 ${gameSession.week} 週`;
+            document.getElementById('player-name-tag').textContent = gameSession.participantName;
+
+            document.getElementById('home-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('home-btn').classList.remove('hidden');
+
+            goToStage(1);
+        }
+
+        function returnToHome() {
+            if (npcAnimationTimer) clearInterval(npcAnimationTimer);
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.getElementById('home-btn').classList.add('hidden');
+        }
+
+        function goToStage(stageNum) {
+            ['stage-1', 'stage-memorize', 'stage-2', 'stage-3', 'stage-4', 'stage-summary'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+
+            [1, 2, 3, 4].forEach(n => {
+                const badge = document.getElementById(`step-badge-${n}`);
+                if (!badge) return;
+                if (n === stageNum || (stageNum === 1.5 && n === 2)) {
+                    badge.className = 'px-2.5 py-1 rounded bg-[#B83B2A] text-white';
+                } else if (n < stageNum) {
+                    badge.className = 'px-2.5 py-1 rounded bg-[#2F6B48] text-white';
+                } else {
+                    badge.className = 'px-2.5 py-1 rounded bg-[#E5DEC9] text-[#5C432C]';
+                }
+            });
+
+            if (stageNum === 1) {
+                document.getElementById('stage-1').classList.remove('hidden');
+                initStage1Calendar();
+            } else if (stageNum === 1.5) {
+                document.getElementById('stage-memorize').classList.remove('hidden');
+                initMemorizeScreen();
+            } else if (stageNum === 2) {
+                document.getElementById('stage-2').classList.remove('hidden');
+                initStage2Market();
+            } else if (stageNum === 3) {
+                document.getElementById('stage-3').classList.remove('hidden');
+                initStage3();
+            } else if (stageNum === 4) {
+                document.getElementById('stage-4').classList.remove('hidden');
+                initStage4();
+            } else if (stageNum === 5) {
+                document.getElementById('stage-summary').classList.remove('hidden');
+                renderStageSummary();
+            }
+        }
+
+        // ==========================================
+        // 5. 第一關：懷舊手撕紅頭日曆（修復按鈕高亮不消失）
+        // ==========================================
+        function getDaysInMonth(rocYear, month) {
+            const adYear = rocYear + 1911;
+            return new Date(adYear, month, 0).getDate();
+        }
+
+        function initStage1Calendar() {
+            gameSession.stage1.startTime = Date.now();
+            gameSession.stage1.errors = 0;
+            const now = new Date();
+            const curRocYear = now.getFullYear() - 1911;
+            calSelected = { year: curRocYear, month: null, day: null, weekday: null };
+            renderCalendarButtons();
+            speakPrompt('出門買菜前，先看看牆上的日曆，點選今天是幾年幾月幾號星期幾喔！', '出門買菜進前，先看覓壁頂的日曆，揤看覓今仔日是幾年幾月幾號拜幾喔！');
+        }
+
+        function renderCalendarButtons() {
+            const now = new Date();
+            const curRocYear = now.getFullYear() - 1911;
+            const years = [curRocYear - 1, curRocYear, curRocYear + 1];
+
+            document.getElementById('cal-year-options').innerHTML = years.map(y => {
+                const active = Number(calSelected.year) === y;
+                const cls = active
+                    ? 'bg-[#B83B2A] text-white border-3 border-[#3E2B18] scale-[1.02]'
+                    : 'bg-[#FFFDF8] text-[#2B2118] border-2 border-[#6E5034] hover:bg-[#EFE6D2]';
+                return `<button type="button" onclick="selectCalPart('year', ${y})" class="elder-btn py-3 text-xl font-black ${cls}">民國 ${y} 年</button>`;
+            }).join('');
+
+            const months = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+            document.getElementById('cal-month-options').innerHTML = months.map(m => {
+                const active = Number(calSelected.month) === m;
+                const cls = active
+                    ? 'bg-[#B83B2A] text-white border-3 border-[#3E2B18] scale-[1.03]'
+                    : 'bg-[#FFFDF8] text-[#2B2118] border-2 border-[#6E5034] hover:bg-[#EFE6D2]';
+                return `<button type="button" onclick="selectCalPart('month', ${m})" class="elder-btn py-2.5 text-lg font-black ${cls}">${m} 月</button>`;
+            }).join('');
+
+            const activeYear = calSelected.year || curRocYear;
+            const activeMonth = calSelected.month || (now.getMonth() + 1);
+            const maxDays = getDaysInMonth(activeYear, activeMonth);
+            document.getElementById('cal-days-info').textContent = `民國 ${activeYear} 年 ${activeMonth} 月共 ${maxDays} 天`;
+
+            if (calSelected.day && calSelected.day > maxDays) {
+                calSelected.day = null;
+            }
+
+            let daysHtml = '';
+        for (let d = 1; d <= maxDays; d++) {
+            const active = Number(calSelected.day) === d;
+            const cls = active
+                ? 'bg-[#B83B2A] text-white border-3 border-[#3E2B18] scale-[1.04]'
+                : 'bg-[#FFFDF8] text-[#2B2118] border-2 border-[#6E5034] hover:bg-[#EFE6D2]';
+            daysHtml += `<button type="button" onclick="selectCalPart('day', ${d})" class="elder-btn py-3 sm:py-3.5 text-xl sm:text-2xl font-black ${cls}">${d}</button>`;
+        }
+        document.getElementById('cal-day-options').innerHTML = daysHtml;
+
+            const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+            document.getElementById('cal-weekday-options').innerHTML = weekdays.map((w, idx) => {
+                const active = calSelected.weekday !== null && Number(calSelected.weekday) === idx;
+                const cls = active
+                    ? 'bg-[#2F6B48] text-white border-3 border-[#1A3D29] scale-[1.03]'
+                    : 'bg-[#FFFDF8] text-[#2B2118] border-2 border-[#6E5034] hover:bg-[#EFE6D2]';
+                return `<button type="button" onclick="selectCalPart('weekday', ${idx})" class="elder-btn py-2.5 text-lg font-black ${cls}">星期${w}</button>`;
+            }).join('');
+
+            const yTxt = calSelected.year ? `${calSelected.year} 年` : '＿＿年';
+            const mTxt = calSelected.month ? `${calSelected.month} 月` : '＿＿月';
+            const dTxt = calSelected.day ? `${calSelected.day} 號` : '＿＿號';
+            const wTxt = calSelected.weekday !== null ? `星期${weekdays[calSelected.weekday]}` : '星期＿＿';
+            document.getElementById('selected-date-summary').textContent = `民國 ${yTxt} ${mTxt} ${dTxt}（${wTxt}）`;
+        }
+
+        function selectCalPart(part, val) {
+            calSelected[part] = val;
+            renderCalendarButtons();
+        }
+
+        function giveStage1Hint() {
+            const now = new Date();
+            const rocY = now.getFullYear() - 1911;
+            const m = now.getMonth() + 1;
+            const d = now.getDate();
+            const wNames = ['日', '一', '二', '三', '四', '五', '六'];
+            const w = wNames[now.getDay()];
+            showToast(`💡 小提醒：今天是民國 ${rocY} 年 ${m} 月 ${d} 號（星期${w}）喔！`, 'info');
+            speakPrompt(`今天是民國 ${rocY} 年 ${m} 月 ${d} 號，星期${w}喔！`, `今仔日是民國 ${rocY} 年 ${m} 月 ${d} 號，拜${w}喔！`);
+        }
+
+        function verifyStage1Date() {
+            const now = new Date();
+            const targetYear = now.getFullYear() - 1911;
+            const targetMonth = now.getMonth() + 1;
+            const targetDay = now.getDate();
+            const targetWeekday = now.getDay();
+
+            if (!calSelected.year || !calSelected.month || !calSelected.day || calSelected.weekday === null) {
+                showToast('⚠️ 還有年份、月份、日期或星期幾還沒點選喔！', 'error');
+                return;
+            }
+
+            if (
+                Number(calSelected.year) === targetYear &&
+                Number(calSelected.month) === targetMonth &&
+                Number(calSelected.day) === targetDay &&
+                Number(calSelected.weekday) === targetWeekday
+            ) {
+                gameSession.stage1.duration = Math.round((Date.now() - gameSession.stage1.startTime) / 1000);
+                showToast('✅ 日期完全正確！接下來先背一下今天要買的菜喔！', 'success');
+                setTimeout(() => goToStage(1.5), 700);
+            } else {
+                gameSession.stage1.errors++;
+                showToast('🤔 日期好像有一點點不對喔，可以按右上角「提醒我今天幾號」看看！', 'error');
+                speakPrompt('日期好像有一點不對喔，再看仔細一點點！', '日期敢若有一點仔無著喔，閣斟酌看覓咧！');
+            }
+        }
+
+        // ==========================================
+        // 6. 關卡 1.5：出門前先背「今日採買清單」
+        // ==========================================
+        function generateTargetItemsForWeek(week) {
+            const count = week <= 6 ? 3 : (week <= 10 ? 4 : 5);
+            const pool = week <= 10
+                ? MARKET_ITEMS.filter(i => i.stall !== 'sundries')
+                : [...MARKET_ITEMS];
+            const shuffled = pool.sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, count);
+        }
+
+        function initMemorizeScreen() {
+            gameSession.stage2.targetItems = generateTargetItemsForWeek(gameSession.week);
+            gameSession.stage2.basketItems = [];
+            gameSession.stage2.steps = 0;
+            gameSession.stage2.peekCount = 0;
+
+            const grid = document.getElementById('memorize-cards-grid');
+            grid.innerHTML = gameSession.stage2.targetItems.map((item, idx) =>
+                `<div class="bg-[#FFFDF8] border-3 border-[#4A3520] rounded p-5 text-center shadow space-y-2">` +
+                `<div class="inline-block bg-[#EFE6D2] border border-[#6E5034] px-3 py-0.5 rounded text-sm font-black text-[#4A3520]">第 ${idx + 1} 樣</div>` +
+                `<div class="text-7xl py-1">${item.emoji}</div>` +
+                `<div class="serif-title text-2xl sm:text-3xl font-black text-[#2B2118]">${item.name}</div>` +
+                `</div>`
+            ).join('');
+
+            speakMemorizeItems();
+        }
+
+        function speakMemorizeItems() {
+            const names = gameSession.stage2.targetItems.map(i => i.name).join('、');
+            speakPrompt(
+                `出門前先記住喔，今天要買：${names}。記好之後按下面的按鈕出發去菜市場！`,
+                `出門進前先記予好喔，今仔日欲買：${names}。記好就揤下跤的鈕仔出發去菜市仔！`
+            );
+        }
+
+        function confirmMemorizedAndEnterMarket() {
+            goToStage(2);
+        }
+
+        // ==========================================
+        // 7. 第二關：全身手繪人物＋寬闊馬路＋面對面店鋪＋隱藏清單
+        // ==========================================
+        function getFullBodyCharacterSVG(type) {
+            if (type === 'grandma') {
+                return `<svg viewBox="0 0 120 150" class="w-full h-full">
+                    <ellipse cx="60" cy="142" rx="28" ry="6" fill="rgba(0,0,0,0.25)"/>
+                    <rect x="44" y="108" width="11" height="28" rx="4" fill="#374151"/>
+                    <rect x="64" y="108" width="11" height="28" rx="4" fill="#374151"/>
+                    <ellipse cx="47" cy="137" rx="9" ry="5" fill="#1F2937"/>
+                    <ellipse cx="71" cy="137" rx="9" ry="5" fill="#1F2937"/>
+                    <path d="M36 58 Q60 52 84 58 L89 112 L31 112 Z" fill="#B83B2A" stroke="#3E2B18" stroke-width="2.5"/>
+                    <circle cx="48" cy="76" r="3" fill="#FDE68A"/><circle cx="70" cy="84" r="3" fill="#FDE68A"/><circle cx="54" cy="96" r="3" fill="#FDE68A"/>
+                    <path d="M35 62 L20 88" stroke="#F5C6A5" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M85 62 L98 88" stroke="#F5C6A5" stroke-width="9" stroke-linecap="round"/>
+                    <rect x="84" y="84" width="26" height="28" rx="3" fill="#FAF5EA" stroke="#3E2B18" stroke-width="2"/>
+                    <line x1="84" y1="93" x2="110" y2="93" stroke="#B83B2A" stroke-width="3"/>
+                    <line x1="84" y1="102" x2="110" y2="102" stroke="#2F6B48" stroke-width="3"/>
+                    <circle cx="60" cy="34" r="21" fill="#F5C6A5" stroke="#3E2B18" stroke-width="2.5"/>
+                    <circle cx="60" cy="12" r="10" fill="#E5E7EB" stroke="#3E2B18" stroke-width="2"/>
+                    <path d="M39 30 Q60 12 81 30" fill="#E5E7EB" stroke="#3E2B18" stroke-width="2"/>
+                    <circle cx="52" cy="34" r="5" fill="none" stroke="#3E2B18" stroke-width="2"/>
+                    <circle cx="68" cy="34" r="5" fill="none" stroke="#3E2B18" stroke-width="2"/>
+                    <line x1="57" y1="34" x2="63" y2="34" stroke="#3E2B18" stroke-width="2"/>
+                    <path d="M53 44 Q60 50 67 44" fill="none" stroke="#8B2318" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`;
+            }
+            if (type === 'grandpa') {
+                return `<svg viewBox="0 0 120 150" class="w-full h-full">
+                    <ellipse cx="60" cy="142" rx="28" ry="6" fill="rgba(0,0,0,0.25)"/>
+                    <rect x="44" y="106" width="12" height="30" rx="4" fill="#4B5563"/>
+                    <rect x="64" y="106" width="12" height="30" rx="4" fill="#4B5563"/>
+                    <ellipse cx="48" cy="137" rx="9" ry="5" fill="#1F2937"/>
+                    <ellipse cx="72" cy="137" rx="9" ry="5" fill="#1F2937"/>
+                    <path d="M35 58 Q60 52 85 58 L87 108 L33 108 Z" fill="#2F6B48" stroke="#3E2B18" stroke-width="2.5"/>
+                    <path d="M35 62 L22 90" stroke="#F3C19D" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M85 62 L98 90" stroke="#F3C19D" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="60" cy="35" r="21" fill="#F3C19D" stroke="#3E2B18" stroke-width="2.5"/>
+                    <path d="M36 24 Q60 10 84 24 L92 27 L28 27 Z" fill="#D97706" stroke="#3E2B18" stroke-width="2"/>
+                    <circle cx="52" cy="35" r="2.5" fill="#1F2937"/>
+                    <circle cx="68" cy="35" r="2.5" fill="#1F2937"/>
+                    <path d="M53 45 Q60 50 67 45" fill="none" stroke="#3E2B18" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`;
+            }
+            const shirtColor = type === 'npc1' ? '#D97706' : (type === 'npc2' ? '#2B5B84' : '#6B3FA0');
+            return `<svg viewBox="0 0 120 150" class="w-full h-full">
+                <ellipse cx="60" cy="142" rx="25" ry="5" fill="rgba(0,0,0,0.2)"/>
+                <rect x="45" y="106" width="11" height="30" rx="4" fill="#374151"/>
+                <rect x="64" y="106" width="11" height="30" rx="4" fill="#374151"/>
+                <path d="M37 58 Q60 52 83 58 L85 108 L35 108 Z" fill="${shirtColor}" stroke="#3E2B18" stroke-width="2.5"/>
+                <circle cx="60" cy="35" r="20" fill="#F5C6A5" stroke="#3E2B18" stroke-width="2.5"/>
+                <circle cx="53" cy="35" r="2.5" fill="#1F2937"/>
+                <circle cx="67" cy="35" r="2.5" fill="#1F2937"/>
+                <path d="M54 44 Q60 48 66 44" fill="none" stroke="#3E2B18" stroke-width="2"/>
+            </svg>`;
+        }
+
+        function initStage2Market() {
+            gameSession.stage2.startTime = Date.now();
+            isMemoRevealed = false;
+            playerPos = { x: 50, y: 51 };
+            lastTriggeredStall = null;
+
+            const avatarEl = document.getElementById('player-avatar');
+            avatarEl.style.left = '50%';
+            avatarEl.style.top = '51%';
+            document.getElementById('player-body-svg').innerHTML = getFullBodyCharacterSVG(selectedRole);
+            document.getElementById('memo-peek-count').textContent = '0';
+
+            renderHiddenOrShownMemoBanner();
+            updateBasketSummaryStrip();
+            startStreetNPCs();
+            speakPrompt('我們來到菜市場老街囉！清單已經收起來了，用方向鍵走到店門口憑記憶買菜吧！', '咱來到菜市仔老街囉！清單已經收起來矣，用方向鍵行到店門口憑記憶買菜吧！');
+        }
+
+        function renderHiddenOrShownMemoBanner() {
+            const container = document.getElementById('target-items-display');
+            if (!isMemoRevealed) {
+                container.innerHTML =
+                    `<span class="bg-[#EFE6D2] border-2 border-[#6E5034] px-3 py-1 rounded text-base font-black text-[#4A3520]">` +
+                    `🔒 今日採買清單共 ${gameSession.stage2.targetItems.length} 樣（已隱藏，考驗記憶力！忘記時可點右邊偷看）` +
+                    `</span>`;
+            } else {
+                container.innerHTML = gameSession.stage2.targetItems.map(item => {
+                    const bought = gameSession.stage2.basketItems.some(b => b.id === item.id);
+                    return `<span class="px-3 py-1 rounded border-2 font-black text-base ${bought ? 'bg-[#DEF7EC] border-[#03543F] text-[#03543F] line-through' : 'bg-[#FEF3C7] border-[#B45309] text-[#78350F]'}">${item.emoji} ${item.name} ${bought ? '✅' : ''}</span>`;
+                }).join('');
+            }
+        }
+
+        function toggleShoppingMemo() {
+            if (!isMemoRevealed) {
+                isMemoRevealed = true;
+                gameSession.stage2.peekCount++;
+                document.getElementById('memo-peek-count').textContent = gameSession.stage2.peekCount;
+                renderHiddenOrShownMemoBanner();
+                showToast('👀 偷看採買清單 6 秒鐘，趕快記起來喔！', 'info');
+                speakMemorizeItems();
+                clearTimeout(window._memoHideTimer);
+                window._memoHideTimer = setTimeout(() => {
+                    isMemoRevealed = false;
+                    renderHiddenOrShownMemoBanner();
+                }, 6000);
+            } else {
+                isMemoRevealed = false;
+                renderHiddenOrShownMemoBanner();
+            }
+        }
+
+        function startStreetNPCs() {
+            const layer = document.getElementById('street-npcs-layer');
+            if (!layer) return;
+            const npcs = [
+                { id: 'npc1', name: '陳阿姨', svgType: 'npc1', x: 14, y: 45, dir: 1, speed: 0.7 },
+                { id: 'npc2', name: '林伯伯', svgType: 'npc2', x: 84, y: 58, dir: -1, speed: 0.55 },
+                { id: 'npc3', name: '買菜鄰居', svgType: 'npc3', x: 42, y: 63, dir: 1, speed: 0.45 }
+            ];
+            layer.innerHTML = npcs.map(n =>
+                `<div id="${n.id}" style="left:${n.x}%; top:${n.y}%; transform:translate(-50%,-50%);" class="absolute flex flex-col items-center transition-all duration-300">` +
+                `<div class="w-16 h-22 sm:w-20 sm:h-28 is-walking">${getFullBodyCharacterSVG(n.svgType)}</div>` +
+                `<span class="bg-[#FFFDF8]/90 border border-[#4A3520] text-xs sm:text-sm font-black px-2 py-0.5 rounded">${n.name}</span>` +
+                `</div>`
+            ).join('');
+
+            if (npcAnimationTimer) clearInterval(npcAnimationTimer);
+            npcAnimationTimer = setInterval(() => {
+                npcs.forEach(n => {
+                    n.x += n.dir * n.speed;
+                    if (n.x > 92) n.dir = -1;
+                    if (n.x < 8) n.dir = 1;
+                    const el = document.getElementById(n.id);
+                    if (el) {
+                        el.style.left = `${n.x}%`;
+                        const svgBox = el.firstElementChild;
+                        if (svgBox) {
+                            svgBox.style.transform = n.dir < 0 ? 'scaleX(-1)' : 'scaleX(1)';
+                        }
+                    }
+                });
+            }, 320);
+        }
+
+        function movePlayerByStep(dx, dy) {
+            const stage2El = document.getElementById('stage-2');
+            const stallModal = document.getElementById('stall-modal');
+            if (stage2El.classList.contains('hidden') || !stallModal.classList.contains('hidden')) return;
+
+            playerPos.x = Math.max(6, Math.min(94, playerPos.x + dx));
+            playerPos.y = Math.max(18, Math.min(84, playerPos.y + dy));
+            gameSession.stage2.steps++;
+
+            const avatarEl = document.getElementById('player-avatar');
+            const bodySvg = document.getElementById('player-body-svg');
+            avatarEl.style.left = `${playerPos.x}%`;
+            avatarEl.style.top = `${playerPos.y}%`;
+            if (dx < 0) bodySvg.style.transform = 'scaleX(-1)';
+            if (dx > 0) bodySvg.style.transform = 'scaleX(1)';
+            bodySvg.classList.remove('is-walking');
+            void bodySvg.offsetWidth;
+            bodySvg.classList.add('is-walking');
+
+            checkStallProximity();
+        }
+
+        function walkToPoint(event) {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const targetX = ((event.clientX - rect.left) / rect.width) * 100;
+            const targetY = ((event.clientY - rect.top) / rect.height) * 100;
+            movePlayerByStep(targetX - playerPos.x, targetY - playerPos.y);
+        }
+
+        function walkToStall(event, stallId) {
+            event.stopPropagation();
+            const stall = MARKET_STALLS.find(s => s.id === stallId);
+            if (!stall) return;
+            playerPos.x = stall.doorPos.x;
+            playerPos.y = stall.doorPos.y;
+            const avatarEl = document.getElementById('player-avatar');
+            avatarEl.style.left = `${playerPos.x}%`;
+            avatarEl.style.top = `${playerPos.y}%`;
+            openStallModal(stallId);
+        }
+
+        function checkStallProximity() {
+            let nearStall = null;
+            for (const stall of MARKET_STALLS) {
+                const inX = playerPos.x >= stall.xRange[0] && playerPos.x <= stall.xRange[1];
+                const inY = stall.side === 'top' ? playerPos.y <= 30 : playerPos.y >= 72;
+                if (inX && inY) {
+                    nearStall = stall.id;
+                    break;
+                }
+            }
+            if (nearStall && nearStall !== lastTriggeredStall) {
+                lastTriggeredStall = nearStall;
+                openStallModal(nearStall);
+            } else if (!nearStall) {
+                lastTriggeredStall = null;
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            const stage2El = document.getElementById('stage-2');
+            if (!stage2El || stage2El.classList.contains('hidden')) return;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                e.preventDefault();
+                if (e.key === 'ArrowUp') movePlayerByStep(0, -5);
+                if (e.key === 'ArrowDown') movePlayerByStep(0, 5);
+                if (e.key === 'ArrowLeft') movePlayerByStep(-5, 0);
+                if (e.key === 'ArrowRight') movePlayerByStep(5, 0);
+            }
+        });
+
+        // ==========================================
+        // 8. 店鋪挑菜彈窗與菜籃管理
+        // ==========================================
+        function openStallModal(stallId) {
+            const stall = MARKET_STALLS.find(s => s.id === stallId);
+            if (!stall) return;
+            document.getElementById('stall-modal-title').textContent = `🏪 歡迎光臨【${stall.name}】`;
+            renderStallProducts(stallId);
+            document.getElementById('stall-modal').classList.remove('hidden');
+            speakPrompt(`歡迎來到${stall.name}，看看今天要買什麼喔！`, `歡迎來到${stall.name}，看覓今仔日欲買啥物喔！`);
+        }
+
+        function closeStallModal() {
+            document.getElementById('stall-modal').classList.add('hidden');
+        }
+
+        function renderStallProducts(stallId) {
+            const products = MARKET_ITEMS.filter(i => i.stall === stallId);
+            const grid = document.getElementById('stall-products-grid');
+            grid.innerHTML = products.map(item => {
+                const inBasket = gameSession.stage2.basketItems.some(b => b.id === item.id);
+                const cls = inBasket
+                    ? 'bg-[#DEF7EC] border-3 border-[#03543F]'
+                    : 'bg-[#FFFDF8] border-2 border-[#6E5034] hover:bg-[#FAF4E8]';
+                return `<button type="button" onclick="toggleBasketItem('${item.id}', '${stallId}')" class="elder-btn p-4 text-center space-y-1 ${cls}">` +
+                    `<div class="text-5xl">${item.emoji}</div>` +
+                    `<div class="text-xl font-black text-[#2B2118]">${item.name}</div>` +
+                    `<div class="text-base font-black text-[#B83B2A]">${item.price} 元</div>` +
+                    `<div class="text-xs font-black ${inBasket ? 'text-[#03543F]' : 'text-[#6E5034]'}">${inBasket ? '✅ 已放進菜籃' : '＋ 點擊放進菜籃'}</div>` +
+                    `</button>`;
+            }).join('');
+        }
+
+        function toggleBasketItem(itemId, stallId) {
+            const idx = gameSession.stage2.basketItems.findIndex(b => b.id === itemId);
+            const itemObj = MARKET_ITEMS.find(i => i.id === itemId);
+            if (idx >= 0) {
+                gameSession.stage2.basketItems.splice(idx, 1);
+                showToast(`已把【${itemObj.name}】放回架上`, 'info');
+            } else {
+                gameSession.stage2.basketItems.push(itemObj);
+                showToast(`🧺 已把【${itemObj.name}】放進菜籃囉！`, 'success');
+            }
+            renderStallProducts(stallId);
+            updateBasketSummaryStrip();
+            if (isMemoRevealed) renderHiddenOrShownMemoBanner();
+        }
+
+        function updateBasketSummaryStrip() {
+            const count = gameSession.stage2.basketItems.length;
+            document.getElementById('basket-count-badge').textContent = count;
+            const strip = document.getElementById('current-basket-strip');
+            if (count === 0) {
+                strip.textContent = '🧺 目前菜籃：空空的，快去逛逛吧！';
+            } else {
+                const names = gameSession.stage2.basketItems.map(i => `${i.emoji}${i.name}`).join('、');
+                strip.textContent = `🧺 目前菜籃（${count} 樣）：${names}`;
+            }
+        }
+
+        function finishStage2() {
+            const targetIds = gameSession.stage2.targetItems.map(i => i.id);
+            const basketIds = gameSession.stage2.basketItems.map(i => i.id);
+
+            const missing = gameSession.stage2.targetItems.filter(t => !basketIds.includes(t.id));
+            const extra = gameSession.stage2.basketItems.filter(b => !targetIds.includes(b.id));
+
+            if (missing.length > 0 || extra.length > 0) {
+                let msg = '⚠️ 菜籃裡的東西跟今天的採買清單不太一樣喔！';
+                if (missing.length > 0) msg += ` 還少了 ${missing.length} 樣；`;
+                if (extra.length > 0) msg += ` 多拿了 ${extra.map(e => e.name).join('、')}；`;
+                msg += ' 想不起來可以按「偷看採買清單」喔！';
+                showToast(msg, 'error');
+                speakPrompt('菜籃裡的東西跟清單還有一點不一樣喔，想不起來可以按偷看清單！', '菜籃仔內的物件佮清單閣有一點仔無相仝喔，想袂起來會使揤偷看清單！');
+                return;
+            }
+
+            if (npcAnimationTimer) clearInterval(npcAnimationTimer);
+            gameSession.stage2.duration = Math.round((Date.now() - gameSession.stage2.startTime) / 1000);
+            showToast('🎉 太厲害了！全部憑記憶買齊，準備去櫃檯結帳囉！', 'success');
+            setTimeout(() => goToStage(3), 800);
+        }
+
+        // ==========================================
+        // 9. 第三關：自己掏錢付給老闆 ＋ 付大鈔自己點算零錢
+        // ==========================================
+        function initStage3() {
+            gameSession.stage3.startTime = Date.now();
+            gameSession.stage3.errors = 0;
+            gameSession.stage3.hintCount = 0;
+            gameSession.stage3.paidTray = [];
+            document.getElementById('calc-hint-count').textContent = '0';
+
+            const total = gameSession.stage2.basketItems.reduce((sum, item) => sum + item.price, 0);
+            gameSession.stage3.totalPrice = total;
+
+            let isBoss = false;
+            if (gameSession.mode === 'boss') isBoss = true;
+            else if (gameSession.mode === 'auto' && gameSession.week >= 7) isBoss = true;
+            gameSession.stage3.isBossMode = isBoss;
+
+            const listEl = document.getElementById('checkout-items-list');
+            listEl.innerHTML = gameSession.stage2.basketItems.map(item =>
+                `<div class="flex justify-between"><span>${item.emoji} ${item.name}</span><span>${item.price} 元</span></div>`
+            ).join('');
+
+            const hideTotal = !isBoss && gameSession.week >= 7;
+            document.getElementById('checkout-total-amount').textContent = hideTotal ? '？？？元（請自己算）' : `${total} 元`;
+
+            if (isBoss) {
+                document.getElementById('stage3-title').textContent = '🪙 頭家模式：換你當老闆算零錢找給客人！';
+                document.getElementById('customer-self-pay-panel').classList.add('hidden');
+                document.getElementById('verify-change-panel').classList.add('hidden');
+                document.getElementById('boss-change-panel').classList.remove('hidden');
+
+                const billOptions = [500, 1000];
+                const custBill = billOptions.find(b => b > total) || (Math.ceil((total + 100) / 100) * 100);
+                gameSession.stage3.customerPaidBill = custBill;
+                document.getElementById('boss-customer-paid').textContent = custBill;
+                document.getElementById('counter-npc-avatar').textContent = '🧓';
+                document.getElementById('counter-npc-role').textContent = '來買菜的鄰居客人';
+                document.getElementById('counter-npc-speech').textContent = `「頭家你好，這張 ${custBill} 元給你，麻煩找我零錢喔！」`;
+                speakPrompt(`客人拿了一張 ${custBill} 元給你，請幫客人算出要找多少零錢！`, `人客提一張 ${custBill} 箍予你，請幫人客算看覓欲找偌濟零錢！`);
+            } else {
+                document.getElementById('stage3-title').textContent = '👛 自己從皮夾拿錢付給老闆吧！';
+                document.getElementById('customer-self-pay-panel').classList.remove('hidden');
+                document.getElementById('verify-change-panel').classList.add('hidden');
+                document.getElementById('boss-change-panel').classList.add('hidden');
+
+                document.getElementById('counter-npc-avatar').textContent = '👨‍🍳';
+                document.getElementById('counter-npc-role').textContent = '菜市場親切頭家';
+                document.getElementById('counter-npc-speech').textContent = hideTotal
+                    ? '「來喔～先算算看總共多少錢，再從皮夾拿錢放進托盤喔！」'
+                    : `「來喔～總共是 ${total} 元，請從皮夾拿錢放進托盤付給我喔！」`;
+                speakPrompt(
+                    hideTotal ? '請先算算看總共多少錢，再從皮夾拿錢付給老闆喔！' : `總共是 ${total} 元，請從皮夾拿錢付給老闆！你可以拿剛剛好，也可以拿一千塊讓老闆找錢！`,
+                    hideTotal ? '請先算看覓攏總偌濟錢，才對皮包仔提錢予頭家喔！' : `攏總是 ${total} 箍，請對皮包仔提錢予頭家！你會使提拄拄好，嘛會使提一千箍予頭家找錢！`
+                );
+            }
+            renderMoneyTray();
+        }
+
+        function addMoneyToTray(amount) {
+            gameSession.stage3.paidTray.push(amount);
+            renderMoneyTray();
+        }
+
+        function removeMoneyFromTray(index) {
+            gameSession.stage3.paidTray.splice(index, 1);
+            renderMoneyTray();
+        }
+
+        function clearMoneyTray() {
+            gameSession.stage3.paidTray = [];
+            renderMoneyTray();
+        }
+
+        function renderMoneyTray() {
+            const sum = gameSession.stage3.paidTray.reduce((a, b) => a + b, 0);
+            const trayHtml = gameSession.stage3.paidTray.map((val, idx) => {
+                if (val >= 100) {
+                    const cls = val === 1000 ? 'bill-1000' : (val === 500 ? 'bill-500' : 'bill-100');
+                    return `<button type="button" onclick="removeMoneyFromTray(${idx})" title="點擊拿回" class="twd-bill ${cls} px-3 py-1.5 text-lg font-black">${val}元 ✕</button>`;
+                } else {
+                    const cls = val === 50 ? 'coin-50' : (val === 10 ? 'coin-10' : (val === 5 ? 'coin-5' : 'coin-1'));
+                    return `<button type="button" onclick="removeMoneyFromTray(${idx})" title="點擊拿回" class="twd-coin ${cls} w-12 h-12 text-sm">${val}元</button>`;
+                }
+            }).join('');
+
+            if (gameSession.stage3.isBossMode) {
+                document.getElementById('boss-tray-total').textContent = sum;
+                document.getElementById('boss-tray-items').innerHTML = trayHtml || '<span class="text-[#8C6D4F] font-bold">（點擊下方鈔票或硬幣放進找零托盤）</span>';
+            } else {
+                document.getElementById('paid-tray-total').textContent = sum;
+                document.getElementById('money-tray-items').innerHTML = trayHtml || '<span class="text-[#8C6D4F] font-bold">（點擊下方鈔票或硬幣放進付款托盤）</span>';
+            }
+        }
+
+        function toggleCalculatorHint() {
+            gameSession.stage3.hintCount++;
+            document.getElementById('calc-hint-count').textContent = gameSession.stage3.hintCount;
+            const total = gameSession.stage3.totalPrice;
+            if (gameSession.stage3.isBossMode) {
+                const needChange = gameSession.stage3.customerPaidBill - total;
+                showToast(`🧮 算帳小幫手：${gameSession.stage3.customerPaidBill} 元 － ${total} 元 ＝ 應找 ${needChange} 元喔！`, 'info');
+                speakPrompt(`客人付 ${gameSession.stage3.customerPaidBill} 元，減掉 ${total} 元，要找 ${needChange} 元喔！`, '');
+            } else {
+                showToast(`🧮 算帳小幫手：今日買菜總金額是 ${total} 元喔！`, 'info');
+                speakPrompt(`今天買菜總金額是 ${total} 元喔！`, `今仔日買菜攏總是 ${total} 箍喔！`);
+            }
+        }
+
+        function breakAmountIntoMoneyPieces(amount) {
+            const denoms = [500, 100, 50, 10, 5, 1];
+            const pieces = [];
+            let rem = amount;
+            for (const d of denoms) {
+                while (rem >= d) {
+                    pieces.push(d);
+                    rem -= d;
+                }
+            }
+            return pieces;
+        }
+
+        function submitCustomerPayment() {
+            const paid = gameSession.stage3.paidTray.reduce((a, b) => a + b, 0);
+            const total = gameSession.stage3.totalPrice;
+
+            if (paid < total) {
+                gameSession.stage3.errors++;
+                showToast(`⚠️ 托盤裡只有 ${paid} 元，還不夠付 ${total} 元喔！再多放一點錢吧！`, 'error');
+                speakPrompt(`托盤裡只有 ${paid} 元，還差 ${total - paid} 元喔！`, `托盤內底干焦 ${paid} 箍，閣欠 ${total - paid} 箍喔！`);
+                return;
+            }
+
+            const exactChange = paid - total;
+            if (exactChange === 0) {
+                gameSession.stage3.duration = Math.round((Date.now() - gameSession.stage3.startTime) / 1000);
+                showToast(`🎉 剛剛好 ${total} 元！不用找零，老闆誇獎你算得真準！`, 'success');
+                speakPrompt('剛剛好不用找零，算得真準！我們提菜回家囉！', '拄拄好免找零，算了真準！咱提菜轉去厝裡囉！');
+                setTimeout(() => goToStage(4), 1000);
+                return;
+            }
+
+            // 付了大鈔（例如 1000 元），老闆找錢出來讓長輩自己算有沒有找對！
+            const makeMistake = Math.random() < 0.45 && exactChange >= 20;
+            const mistakeOffset = Math.random() < 0.5 ? -10 : 10;
+            const returnedAmount = makeMistake ? Math.max(5, exactChange + mistakeOffset) : exactChange;
+
+            gameSession.stage3.bossReturnedIsCorrect = (returnedAmount === exactChange);
+            gameSession.stage3.bossReturnedAmount = returnedAmount;
+
+            document.getElementById('customer-self-pay-panel').classList.add('hidden');
+            document.getElementById('verify-change-panel').classList.remove('hidden');
+            document.getElementById('verify-paid-amount').textContent = paid;
+            document.getElementById('verify-total-amount').textContent = total;
+            document.getElementById('counter-npc-speech').textContent = `「收你 ${paid} 元，這把零錢找給你，你自己點點看有沒有找對喔！」`;
+
+            const pieces = breakAmountIntoMoneyPieces(returnedAmount);
+            document.getElementById('boss-returned-money-list').innerHTML = pieces.map(val => {
+                if (val >= 100) {
+                    const cls = val === 500 ? 'bill-500' : 'bill-100';
+                    return `<span class="twd-bill ${cls} px-3.5 py-2 text-xl font-black">💵 ${val} 元</span>`;
+                } else {
+                    const cls = val === 50 ? 'coin-50' : (val === 10 ? 'coin-10' : (val === 5 ? 'coin-5' : 'coin-1'));
+                    return `<span class="twd-coin ${cls} w-14 h-14 text-base">${val}元</span>`;
+                }
+            }).join('');
+
+            speakPrompt(
+                `你付了 ${paid} 元，買菜 ${total} 元。請自己算算看，老闆找回來的錢有沒有對喔！`,
+                `你付了 ${paid} 箍，買菜 ${total} 箍。請家己算看覓，頭家找轉來的錢敢有對喔！`
+            );
+        }
+
+        function verifyBossChangeAnswer(userSaysCorrect) {
+            const paid = gameSession.stage3.paidTray.reduce((a, b) => a + b, 0);
+            const total = gameSession.stage3.totalPrice;
+            const exactChange = paid - total;
+            const actuallyCorrect = gameSession.stage3.bossReturnedIsCorrect;
+
+            if (userSaysCorrect === actuallyCorrect) {
+                gameSession.stage3.duration = Math.round((Date.now() - gameSession.stage3.startTime) / 1000);
+                if (actuallyCorrect) {
+                    showToast(`🎉 沒錯！應找 ${exactChange} 元，老闆找得剛剛好！收進皮夾回家囉！`, 'success');
+                    speakPrompt(`沒錯！應找 ${exactChange} 元，算得真清楚！我們提菜回家囉！`, `無毋著！應該找 ${exactChange} 箍，算了真清楚！咱提菜轉去厝裡囉！`);
+                } else {
+                    showToast(`👏 哇～你眼力真好！老闆剛才算成 ${gameSession.stage3.bossReturnedAmount} 元，正確應找 ${exactChange} 元，已補齊正確零錢！`, 'success');
+                    speakPrompt(`哇你真精明！真的找錯了，正確應該找 ${exactChange} 元，老闆馬上補給你！`, `哇你真精明！真的找毋著去，正確應該找 ${exactChange} 箍，頭家隨補予你！`);
+                }
+                setTimeout(() => goToStage(4), 1300);
+            } else {
+                gameSession.stage3.errors++;
+                if (actuallyCorrect) {
+                    showToast(`🤔 再算一次看看喔！你付 ${paid} 元減掉 ${total} 元，老闆找的其實是對的喔！`, 'error');
+                    speakPrompt('再點算一次看看喔，其實老闆這次找的錢是對的！', '閣點算一擺看覓咧，其實頭家這擺找的錢是對的喔！');
+                } else {
+                    showToast(`⚠️ 差一點點！你付 ${paid} 元減掉 ${total} 元應該找 ${exactChange} 元，但老闆只放了 ${gameSession.stage3.bossReturnedAmount} 元，快按「找錯錢了」！`, 'error');
+                    speakPrompt('再算一次喔！老闆放的零錢跟應該找的金額不一樣喔！', '閣算一擺喔！頭家囥的零錢佮應該找的金額無相仝喔！');
+                }
+            }
+        }
+
+        function submitBossChange() {
+            const givenChange = gameSession.stage3.paidTray.reduce((a, b) => a + b, 0);
+            const exactChange = gameSession.stage3.customerPaidBill - gameSession.stage3.totalPrice;
+
+            if (givenChange === exactChange) {
+                gameSession.stage3.duration = Math.round((Date.now() - gameSession.stage3.startTime) / 1000);
+                showToast(`🎉 找零 ${exactChange} 元完全正確！客人直誇頭家算術真好！`, 'success');
+                speakPrompt(`找零 ${exactChange} 元完全正確！我們提菜回家整理囉！`, `找零 ${exactChange} 箍完全正確！咱提菜轉去厝裡整理囉！`);
+                setTimeout(() => goToStage(4), 1000);
+            } else {
+                gameSession.stage3.errors++;
+                showToast(`⚠️ 零錢算錯囉！客人付 ${gameSession.stage3.customerPaidBill} 元、買 ${gameSession.stage3.totalPrice} 元，目前找了 ${givenChange} 元，再算一次看看！`, 'error');
+                speakPrompt('零錢好像有一點點不對喔，再算一次看看！', '零錢敢若有一點仔無著喔，閣算一擺看覓咧！');
+            }
+        }
+
+        // ==========================================
+        // 10. 第四關：回家分類收納（冰箱冷藏 vs 室溫櫃子）
+        // ==========================================
+        function initStage4() {
+            gameSession.stage4.startTime = Date.now();
+            gameSession.stage4.errors = 0;
+            gameSession.stage4.sortedCount = 0;
+
+            document.getElementById('fridge-items-box').innerHTML = '';
+            document.getElementById('room-items-box').innerHTML = '';
+            renderUnsortedCards();
+            speakPrompt('回到家囉！請把買回來的東西分類放進冰箱冷藏，或是室溫儲物櫃！', '轉來到厝囉！請共買轉來的物件分類囥入去冰箱冷藏，抑是室溫櫥仔內！');
+        }
+
+        function renderUnsortedCards() {
+            const listEl = document.getElementById('unsorted-items-list');
+            const remaining = gameSession.stage2.basketItems.slice(gameSession.stage4.sortedCount);
+
+            if (remaining.length === 0) {
+                gameSession.stage4.duration = Math.round((Date.now() - gameSession.stage4.startTime) / 1000);
+                listEl.innerHTML = '<div class="bg-[#DEF7EC] border-2 border-[#03543F] rounded p-5 text-center text-2xl font-black text-[#03543F]">🎉 全部都整理得整整齊齊囉！</div>';
+                saveSessionRecordToStorage();
+                setTimeout(() => goToStage(5), 1100);
+                return;
+            }
+
+            const current = remaining[0];
+            listEl.innerHTML =
+                `<div class="bg-[#FAF4E8] border-3 border-[#4A3520] rounded p-5 flex flex-col sm:flex-row items-center justify-between gap-4">` +
+                `<div class="flex items-center gap-4">` +
+                `<span class="text-6xl">${current.emoji}</span>` +
+                `<div>` +
+                `<div class="text-sm font-black text-[#6E5034]">還有 ${remaining.length} 樣待整理：</div>` +
+                `<div class="serif-title text-2xl sm:text-3xl font-black text-[#2B2118]">${current.name}</div>` +
+                `</div>` +
+                `</div>` +
+                `<div class="flex flex-wrap gap-3 w-full sm:w-auto">` +
+                `<button type="button" onclick="classifyCurrentItem('fridge')" class="elder-btn flex-1 sm:flex-none bg-[#2B5B84] text-white border-2 border-[#1A3852] px-5 py-3.5 text-xl font-black">❄️ 放進冰箱冷藏</button>` +
+                `<button type="button" onclick="classifyCurrentItem('room')" class="elder-btn flex-1 sm:flex-none bg-[#B45309] text-white border-2 border-[#6B3105] px-5 py-3.5 text-xl font-black">🧺 放室溫儲物櫃</button>` +
+                `</div>` +
+                `</div>`;
+        }
+
+        function classifyCurrentItem(chosenStorage) {
+            const current = gameSession.stage2.basketItems[gameSession.stage4.sortedCount];
+            if (!current) return;
+
+            if (current.storage === chosenStorage) {
+                gameSession.stage4.sortedCount++;
+                const targetBox = chosenStorage === 'fridge' ? 'fridge-items-box' : 'room-items-box';
+                document.getElementById(targetBox).innerHTML +=
+                    `<span class="bg-white border-2 border-[#4A3520] px-3 py-1.5 rounded text-lg font-black">${current.emoji} ${current.name}</span>`;
+                showToast(`✅ 對喔！【${current.name}】放得剛剛好！`, 'success');
+                renderUnsortedCards();
+            } else {
+                gameSession.stage4.errors++;
+                const hint = current.storage === 'fridge'
+                    ? `⚠️ 【${current.name}】容易壞掉，要放進「冰箱冷藏」保鮮喔！`
+                    : `⚠️ 【${current.name}】不用冰，放在「室溫儲物櫃」就好囉！`;
+                showToast(hint, 'error');
+                speakPrompt(hint.replace('⚠️ ', ''), '');
+            }
+        }
+
+        // ==========================================
+        // 11. 完成總結與 12 週臨床紀錄本儲存匯出
+        // ==========================================
+        function renderStageSummary() {
+            document.getElementById('summary-headline').textContent =
+                `🎉 太棒了！${gameSession.participantName} 順利完成第 ${gameSession.week} 週菜市場挑戰！`;
+
+            const grid = document.getElementById('summary-metrics-grid');
+            grid.innerHTML =
+                `<div class="bg-[#FAF4E8] border-2 border-[#6E5034] p-4 rounded">` +
+                `<div class="text-sm font-black text-[#6E5034]">📅 第一關日曆</div>` +
+                `<div class="text-2xl font-black text-[#2B2118] mt-1">${gameSession.stage1.duration} 秒</div>` +
+                `<div class="text-sm font-bold text-[#B83B2A]">錯誤 ${gameSession.stage1.errors} 次</div>` +
+                `</div>` +
+                `<div class="bg-[#FAF4E8] border-2 border-[#6E5034] p-4 rounded">` +
+                `<div class="text-sm font-black text-[#6E5034]">🧠 第二關記憶買菜</div>` +
+                `<div class="text-2xl font-black text-[#2B2118] mt-1">${gameSession.stage2.steps} 步</div>` +
+                `<div class="text-sm font-bold text-[#2F6B48]">偷看清單 ${gameSession.stage2.peekCount} 次</div>` +
+                `</div>` +
+                `<div class="bg-[#FAF4E8] border-2 border-[#6E5034] p-4 rounded">` +
+                `<div class="text-sm font-black text-[#6E5034]">💰 第三關算帳找零</div>` +
+                `<div class="text-2xl font-black text-[#2B2118] mt-1">${gameSession.stage3.duration} 秒</div>` +
+                `<div class="text-sm font-bold text-[#B83B2A]">錯誤 ${gameSession.stage3.errors} 次</div>` +
+                `</div>` +
+                `<div class="bg-[#FAF4E8] border-2 border-[#6E5034] p-4 rounded">` +
+                `<div class="text-sm font-black text-[#6E5034]">🧊 第四關冰箱分類</div>` +
+                `<div class="text-2xl font-black text-[#2B2118] mt-1">${gameSession.stage4.duration} 秒</div>` +
+                `<div class="text-sm font-bold text-[#2F6B48]">錯誤 ${gameSession.stage4.errors} 次</div>` +
+                `</div>`;
+
+            speakPrompt(`恭喜${gameSession.participantName}，今天買菜、算錢、收冰箱全部滿分過關，真厲害！`, `恭喜${gameSession.participantName}，今仔日買菜、算錢、收冰箱攏總過關，真gau5喔！`);
+        }
+
+        function saveSessionRecordToStorage() {
+            const records = JSON.parse(localStorage.getItem('tw_market_mci_records') || '[]');
+            const todayStr = new Date().toLocaleDateString('zh-TW');
+            records.unshift({
+                date: todayStr,
+                name: gameSession.participantName,
+                phase: `第 ${gameSession.week} 週訓練`,
+                calErrors: `${gameSession.stage1.errors} 次 (${gameSession.stage1.duration}秒)`,
+                marketStat: `${gameSession.stage2.steps} 步 / 偷看 ${gameSession.stage2.peekCount} 次`,
+                moneyStat: `${gameSession.stage3.duration} 秒 / 錯 ${gameSession.stage3.errors} 次`,
+                sortErrors: `${gameSession.stage4.errors} 次`
+            });
+            localStorage.setItem('tw_market_mci_records', JSON.stringify(records));
+        }
+
+        function saveMMSEScore() {
+            const name = document.getElementById('mmse-name-input').value.trim() || '王奶奶';
+            const phase = document.getElementById('mmse-phase-select').value;
+            const score = document.getElementById('mmse-score-input').value;
+            const records = JSON.parse(localStorage.getItem('tw_market_mci_records') || '[]');
+            records.unshift({
+                date: new Date().toLocaleDateString('zh-TW'),
+                name: name,
+                phase: `【MMSE】${phase}`,
+                calErrors: `總分：${score} / 30 分`,
+                marketStat: '-',
+                moneyStat: '-',
+                sortErrors: '-'
+            });
+            localStorage.setItem('tw_market_mci_records', JSON.stringify(records));
+            renderRecordsTable();
+            showToast(`✅ 已成功登記 ${name} 的 ${phase} MMSE 分數（${score} 分）！`, 'success');
+        }
+
+        function renderRecordsTable() {
+            const records = JSON.parse(localStorage.getItem('tw_market_mci_records') || '[]');
+            const tbody = document.getElementById('records-table-body');
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-[#6E5034]">目前尚無訓練紀錄，完成一次買菜挑戰後就會自動記錄在這裡喔！</td></tr>';
+                return;
+            }
+            tbody.innerHTML = records.map(r =>
+                `<tr>` +
+                `<td class="p-2.5">${r.date}</td>` +
+                `<td class="p-2.5 font-black">${r.name}</td>` +
+                `<td class="p-2.5 text-[#B83B2A]">${r.phase}</td>` +
+                `<td class="p-2.5">${r.calErrors}</td>` +
+                `<td class="p-2.5">${r.marketStat}</td>` +
+                `<td class="p-2.5">${r.moneyStat}</td>` +
+                `<td class="p-2.5">${r.sortErrors}</td>` +
+                `</tr>`
+            ).join('');
+        }
+
+        function openRecordsModal() {
+            document.getElementById('mmse-name-input').value = document.getElementById('participant-name-input').value || '王奶奶';
+            renderRecordsTable();
+            document.getElementById('records-modal').classList.remove('hidden');
+        }
+
+        function closeRecordsModal() {
+            document.getElementById('records-modal').classList.add('hidden');
+        }
+
+        function exportRecordsCSV() {
+            const records = JSON.parse(localStorage.getItem('tw_market_mci_records') || '[]');
+            if (records.length === 0) {
+                showToast('⚠️ 目前沒有紀錄可以匯出喔！', 'error');
+                return;
+            }
+            let csv = '\uFEFF日期,長輩姓名,週次或階段,日曆表現,老街步數與偷看次數,算帳秒數與錯誤,冰箱分類錯誤\n';
+            records.forEach(r => {
+                csv += `"${r.date}","${r.name}","${r.phase}","${r.calErrors}","${r.marketStat}","${r.moneyStat}","${r.sortErrors}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `歡喜菜市場_12週認知追蹤紀錄_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function openInstallGuide() {
+            document.getElementById('install-guide-modal').classList.remove('hidden');
+        }
+
+        function closeInstallGuide() {
+            document.getElementById('install-guide-modal').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
